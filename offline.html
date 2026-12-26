@@ -170,15 +170,26 @@ button:disabled {
 .workspace {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
+  gap: 12px;
   align-items: start;
 }
 @media (min-width: 860px) {
   .workspace {
     grid-template-columns: minmax(0, 1.18fr) minmax(320px, 0.82fr);
-    gap: 22px;
+    grid-template-rows: auto 1fr;
+    gap: 16px 22px;
+  }
+  .editor-panel {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .advanced-card {
+    grid-column: 1;
+    grid-row: 2;
   }
   .preview-panel {
+    grid-column: 2;
+    grid-row: 1 / span 2;
     position: sticky;
     top: 20px;
   }
@@ -230,7 +241,16 @@ button:disabled {
   box-shadow: 0 1px 2px rgba(28, 28, 26, 0.06);
 }
 
-.input-card, .advanced-card, .qr-card {
+.input-card, .advanced-card, .tech-spec {
+  margin: 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--surface-soft);
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.tech-spec[hidden] { display: none; }
+
+.qr-card {
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 16px;
@@ -279,7 +299,7 @@ textarea, input[type="text"], input[type="password"], input[type="tel"], input[t
 }
 textarea {
   resize: vertical;
-  min-height: 120px;
+  min-height: 108px;
 }
 textarea:focus, input:focus, .mode-panel select:focus {
   background: var(--surface);
@@ -334,15 +354,32 @@ textarea:focus, input:focus, .mode-panel select:focus {
   margin: 0;
 }
 
-.privacy-note {
-  margin-top: 14px;
-  padding-top: 12px;
+.card-footer {
+  margin-top: 12px;
+  padding-top: 10px;
   border-top: 1px solid var(--surface-soft);
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  font-size: 0.86rem;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+.privacy-note {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.84rem;
   color: var(--muted);
+  min-width: 0;
+}
+.clear-btn {
+  color: var(--muted);
+  background: transparent;
+  border-color: var(--line);
+}
+.clear-btn:hover:not(:disabled) {
+  color: var(--ink);
+  background: var(--surface-soft);
 }
 
 .advanced-card {
@@ -416,9 +453,9 @@ textarea:focus, input:focus, .mode-panel select:focus {
   font-weight: 650;
 }
 .link-btn {
-  min-height: 36px;
-  padding: 4px 10px;
-  font-size: 0.85rem;
+  min-height: var(--tap-min);
+  padding: 6px 12px;
+  font-size: 0.86rem;
   background: transparent;
   border-color: transparent;
   color: var(--accent);
@@ -436,19 +473,21 @@ textarea:focus, input:focus, .mode-panel select:focus {
   gap: 8px;
 }
 .swatch-btn {
-  width: 38px;
-  height: 38px;
-  min-width: 38px;
-  min-height: 38px;
-  padding: 0;
+  width: var(--tap-min);
+  height: var(--tap-min);
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  padding: 5px;
+  background-clip: content-box;
   border-radius: 50%;
   border: 2px solid var(--line);
 }
-.swatch-btn[data-fg="#111111"] { background: #111111; }
-.swatch-btn[data-fg="#234b5e"] { background: #234b5e; }
-.swatch-btn[data-fg="#2d5346"] { background: #2d5346; }
-.swatch-btn[data-fg="#7a2e2e"] { background: #7a2e2e; }
+.swatch-btn[data-fg="#111111"] { background-color: #111111; }
+.swatch-btn[data-fg="#234b5e"] { background-color: #234b5e; }
+.swatch-btn[data-fg="#2d5346"] { background-color: #2d5346; }
+.swatch-btn[data-fg="#7a2e2e"] { background-color: #7a2e2e; }
 .swatch-btn.is-active {
+  border-color: var(--accent);
   box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent);
 }
 .color-pick {
@@ -459,11 +498,13 @@ textarea:focus, input:focus, .mode-panel select:focus {
   color: var(--muted);
 }
 .color-pick input[type="color"] {
-  width: 40px;
-  height: 36px;
-  padding: 2px;
+  width: var(--tap-min);
+  height: var(--tap-min);
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  padding: 3px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 10px;
   background: var(--surface);
   cursor: pointer;
 }
@@ -487,6 +528,15 @@ textarea:focus, input:focus, .mode-panel select:focus {
   flex: 1 1 120px;
   min-width: 110px;
 }
+
+.tech-spec {
+  margin: 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--surface-soft);
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.tech-spec[hidden] { display: none; }
 
 .qr-card {
   display: flex;
@@ -554,7 +604,6 @@ textarea:focus, input:focus, .mode-panel select:focus {
   height: 100%;
   display: block;
   border-radius: 6px;
-  shape-rendering: crispEdges;
 }
 
 .qr-meta {
@@ -603,31 +652,107 @@ textarea:focus, input:focus, .mode-panel select:focus {
   padding: 8px 10px;
   overflow-wrap: anywhere;
 }
+.payload-box {
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--surface-soft);
+  overflow: hidden;
+}
+.payload-box[hidden] { display: none; }
 .payload-summary {
-  margin: 0;
-  text-align: center;
-  font-size: 0.82rem;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  min-height: 40px;
+  font-size: 0.8rem;
   color: var(--muted);
-  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.payload-summary::-webkit-details-marker { display: none; }
+.payload-tag {
+  flex: 0 0 auto;
+  font-weight: 600;
+  color: var(--accent);
+}
+#payloadSummary {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.78rem;
+  color: var(--ink);
+}
+.payload-full {
+  margin: 0;
+  padding: 8px 10px 10px;
+  border-top: 1px solid var(--line);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--ink);
+  max-height: 140px;
+  overflow: auto;
+  user-select: all;
 }
 
 .toast {
   position: fixed;
-  left: 50%;
-  bottom: max(20px, env(safe-area-inset-bottom));
+  inset: auto auto max(20px, env(safe-area-inset-bottom)) 50%;
+  margin: 0;
+  border: 0;
   transform: translateX(-50%);
   background: var(--ink);
   color: #ffffff;
-  padding: 10px 18px;
+  padding: 8px 14px;
   border-radius: 999px;
   font-size: 0.9rem;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
   z-index: 40;
+  max-width: calc(100vw - 24px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
   pointer-events: none;
-  max-width: calc(100vw - 32px);
-  text-align: center;
 }
-.toast[hidden] { display: none; }
+.toast:popover-open,
+.toast.is-open {
+  display: inline-flex;
+}
+.toast.has-action {
+  pointer-events: auto;
+  padding-inline-end: 8px;
+}
+.toast-action {
+  min-height: var(--tap-min);
+  min-width: var(--tap-min);
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  color: #ffffff;
+  font-size: 0.88rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.toast-action:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.26);
+}
+.toast-action[hidden] { display: none; }
+
+@media (max-width: 859px) {
+  .shell { gap: 10px; }
+  .editor-panel { gap: 10px; }
+  .input-card, .qr-card { padding: 12px; }
+  .qr-card { gap: 10px; }
+  .mode-panel { gap: 8px; }
+  textarea { min-height: 68px; }
+  .qr-stage { max-width: 210px; padding: 10px; }
+}
 
 dialog {
   color: inherit;
@@ -821,13 +946,12 @@ pre {
         <div class="input-card">
           <div id="panel-text" role="tabpanel" aria-labelledby="tab-text" class="mode-panel">
             <label class="field-label" for="textInput" data-text="textLabel">Website URL or plain text</label>
-            <textarea id="textInput" rows="5" autocomplete="off" spellcheck="false" placeholder="https://example.com"></textarea>
+            <textarea id="textInput" rows="2" autocomplete="off" spellcheck="false" placeholder="https://example.com"></textarea>
             <div class="field-tools">
               <button id="btnPaste" type="button" class="chip-btn">
                 <svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><rect x="6" y="4.5" width="9.5" height="12" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8.5 4.5V3.5A1 1 0 019.5 2.5h2.5a1 1 0 011 1v1" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
                 <span data-text="paste">Paste</span>
               </button>
-              <button id="btnClear" type="button" class="chip-btn" data-text="clear">Clear</button>
             </div>
           </div>
 
@@ -906,80 +1030,14 @@ pre {
             </div>
           </div>
 
-          <div class="privacy-note">
-            <svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><rect x="4.5" y="9" width="11" height="8" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 9V6.8a3 3 0 016 0V9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-            <span data-text="privacyNote">100% local static code · Never expires · Zero upload</span>
+          <div class="card-footer">
+            <div class="privacy-note">
+              <svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><rect x="4.5" y="9" width="11" height="8" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 9V6.8a3 3 0 016 0V9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+              <span data-text="privacyNote">100% local · Zero upload</span>
+            </div>
+            <button id="btnClear" type="button" class="chip-btn clear-btn" data-text="clear" disabled>Clear</button>
           </div>
         </div>
-
-        <details id="advancedOptions" class="advanced-card">
-          <summary class="advanced-summary">
-            <span class="advanced-title">
-              <svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 6h13M3.5 10h13M3.5 14h13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="7" cy="6" r="1.8" fill="var(--surface)" stroke="currentColor" stroke-width="1.5"/><circle cx="13" cy="10" r="1.8" fill="var(--surface)" stroke="currentColor" stroke-width="1.5"/><circle cx="9" cy="14" r="1.8" fill="var(--surface)" stroke="currentColor" stroke-width="1.5"/></svg>
-              <span data-text="advTitle">Style &amp; print options</span>
-            </span>
-            <small id="advSummary" class="mono-num" dir="ltr">M · 1024px · #111/#FFF</small>
-          </summary>
-
-          <div class="advanced-body">
-            <div class="opt-group">
-              <div class="opt-head">
-                <span class="field-label" data-text="eccLabel">Error correction</span>
-                <span id="eccNotice" class="opt-hint" hidden data-text="eccAutoHigh">Locked to H (30%) for center mark</span>
-              </div>
-              <div class="seg-group" role="group" aria-label="Error correction">
-                <button type="button" class="seg-btn" data-ecc="low">L · 7%</button>
-                <button type="button" class="seg-btn is-active" data-ecc="medium">M · 15%</button>
-                <button type="button" class="seg-btn" data-ecc="quartile">Q · 25%</button>
-                <button type="button" class="seg-btn" data-ecc="high">H · 30%</button>
-              </div>
-            </div>
-
-            <div class="opt-group">
-              <span class="field-label" data-text="sizeLabel">PNG export size</span>
-              <div class="seg-group" role="group" aria-label="PNG export size">
-                <button type="button" class="seg-btn" data-size="512">512 px</button>
-                <button type="button" class="seg-btn is-active" data-size="1024">1024 px</button>
-                <button type="button" class="seg-btn" data-size="2048">2048 px</button>
-              </div>
-            </div>
-
-            <div class="opt-group">
-              <div class="opt-head">
-                <span class="field-label" data-text="colorLabel">Colors (Quiet Zone locked at 4 modules)</span>
-                <button id="btnResetColors" type="button" class="link-btn" data-text="resetColors">Reset B&amp;W</button>
-              </div>
-              <div class="color-row">
-                <div class="swatches" role="group" aria-label="Color presets">
-                  <button type="button" class="swatch-btn is-active" data-fg="#111111" data-bg="#ffffff" aria-label="Ink black"></button>
-                  <button type="button" class="swatch-btn" data-fg="#234b5e" data-bg="#ffffff" aria-label="Deep indigo"></button>
-                  <button type="button" class="swatch-btn" data-fg="#2d5346" data-bg="#ffffff" aria-label="Forest green"></button>
-                  <button type="button" class="swatch-btn" data-fg="#7a2e2e" data-bg="#ffffff" aria-label="Brick red"></button>
-                </div>
-                <label class="color-pick">
-                  <span data-text="fgLabel">Foreground</span>
-                  <input id="fgColor" type="color" value="#111111">
-                </label>
-                <label class="color-pick">
-                  <span data-text="bgLabel">Background</span>
-                  <input id="bgColor" type="color" value="#ffffff">
-                </label>
-              </div>
-              <p id="contrastWarn" class="warn-box" role="status" hidden></p>
-            </div>
-
-            <div class="opt-group">
-              <span class="field-label" data-text="logoLabel">Center mark (optional · auto H)</span>
-              <div class="logo-row">
-                <input id="logoText" type="text" maxlength="6" autocomplete="off" placeholder="Wi-Fi">
-                <input id="logoFile" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden>
-                <button id="btnUploadLogo" type="button" class="chip-btn" data-text="uploadLogo">Upload logo</button>
-                <button id="btnClearLogo" type="button" class="chip-btn" hidden data-text="clearLogo">Remove</button>
-              </div>
-              <small id="logoFileName" class="opt-hint" hidden></small>
-            </div>
-          </div>
-        </details>
       </section>
 
       <section class="preview-panel" aria-label="QR preview and export">
@@ -1001,8 +1059,8 @@ pre {
             <div id="qrPreview" class="qr-svg-wrap" hidden></div>
           </div>
 
-          <div id="qrMeta" class="qr-meta mono-num" aria-live="polite">
-            <span data-text="metaReady">Static · Quiet Zone 4 · Offline</span>
+          <div id="qrMeta" class="qr-meta" aria-live="polite">
+            <span data-text="metaReady">Static · Permanent · Offline</span>
           </div>
 
           <div class="action-group">
@@ -1022,13 +1080,93 @@ pre {
             </div>
           </div>
 
-          <p id="payloadSummary" class="payload-summary" data-text="directNote">Scans directly to your original content — no short-link redirect.</p>
+          <details id="payloadBox" class="payload-box" hidden>
+            <summary class="payload-summary">
+              <span class="payload-tag" data-text="payloadLabel">Encoded</span>
+              <code id="payloadSummary" dir="ltr"></code>
+            </summary>
+            <pre id="payloadFull" class="payload-full" dir="ltr"></pre>
+          </details>
         </div>
       </section>
+
+      <details id="advancedOptions" class="advanced-card">
+        <summary class="advanced-summary">
+          <span class="advanced-title">
+            <svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 6h13M3.5 10h13M3.5 14h13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="7" cy="6" r="1.8" fill="var(--surface)" stroke="currentColor" stroke-width="1.5"/><circle cx="13" cy="10" r="1.8" fill="var(--surface)" stroke="currentColor" stroke-width="1.5"/><circle cx="9" cy="14" r="1.8" fill="var(--surface)" stroke="currentColor" stroke-width="1.5"/></svg>
+            <span data-text="advTitle">Style &amp; print options</span>
+          </span>
+          <small id="advSummary" class="mono-num" dir="ltr">M · 1024px · #111/#FFF</small>
+        </summary>
+
+        <div class="advanced-body">
+          <div class="opt-group">
+            <div class="opt-head">
+              <span class="field-label" data-text="eccLabel">Error correction</span>
+              <span id="eccNotice" class="opt-hint" hidden data-text="eccAutoHigh">Locked to H (30%) for center mark</span>
+            </div>
+            <div class="seg-group" role="group" aria-label="Error correction">
+              <button type="button" class="seg-btn" data-ecc="low">L · 7%</button>
+              <button type="button" class="seg-btn is-active" data-ecc="medium">M · 15%</button>
+              <button type="button" class="seg-btn" data-ecc="quartile">Q · 25%</button>
+              <button type="button" class="seg-btn" data-ecc="high">H · 30%</button>
+            </div>
+          </div>
+
+          <div class="opt-group">
+            <span class="field-label" data-text="sizeLabel">PNG export size</span>
+            <div class="seg-group" role="group" aria-label="PNG export size">
+              <button type="button" class="seg-btn" data-size="512">512 px</button>
+              <button type="button" class="seg-btn is-active" data-size="1024">1024 px</button>
+              <button type="button" class="seg-btn" data-size="2048">2048 px</button>
+            </div>
+          </div>
+
+          <div class="opt-group">
+            <div class="opt-head">
+              <span class="field-label" data-text="colorLabel">Colors (Quiet Zone locked at 4 modules)</span>
+              <button id="btnResetColors" type="button" class="link-btn" data-text="resetColors">Reset B&amp;W</button>
+            </div>
+            <div class="color-row">
+              <div class="swatches" role="group" aria-label="Color presets">
+                <button type="button" class="swatch-btn is-active" data-fg="#111111" data-bg="#ffffff" aria-label="Ink black"></button>
+                <button type="button" class="swatch-btn" data-fg="#234b5e" data-bg="#ffffff" aria-label="Deep indigo"></button>
+                <button type="button" class="swatch-btn" data-fg="#2d5346" data-bg="#ffffff" aria-label="Forest green"></button>
+                <button type="button" class="swatch-btn" data-fg="#7a2e2e" data-bg="#ffffff" aria-label="Brick red"></button>
+              </div>
+              <label class="color-pick">
+                <span data-text="fgLabel">Foreground</span>
+                <input id="fgColor" type="color" value="#111111">
+              </label>
+              <label class="color-pick">
+                <span data-text="bgLabel">Background</span>
+                <input id="bgColor" type="color" value="#ffffff">
+              </label>
+            </div>
+            <p id="contrastWarn" class="warn-box" role="status" hidden></p>
+          </div>
+
+          <div class="opt-group">
+            <span class="field-label" data-text="logoLabel">Center mark (optional · auto H)</span>
+            <div class="logo-row">
+              <input id="logoText" type="text" maxlength="6" autocomplete="off" placeholder="Wi-Fi">
+              <input id="logoFile" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden>
+              <button id="btnUploadLogo" type="button" class="chip-btn" data-text="uploadLogo">Upload logo</button>
+              <button id="btnClearLogo" type="button" class="chip-btn" hidden data-text="clearLogo">Remove</button>
+            </div>
+            <small id="logoFileName" class="opt-hint" hidden></small>
+          </div>
+
+          <p id="techSpec" class="tech-spec mono-num" dir="ltr" hidden></p>
+        </div>
+      </details>
     </main>
   </div>
 
-  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <div id="toast" class="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="toastAction" type="button" class="toast-action" hidden></button>
+  </div>
 
   <dialog aria-labelledby="guide">
     <form method="dialog" class="dialog-head">
@@ -1080,7 +1218,7 @@ SOFTWARE.</pre></details>
     </footer>
   </dialog>
 <script>
-const RELEASE = 'v001';
+const RELEASE = 'v002';
 </script>
 <script>
 'use strict';
@@ -1146,7 +1284,7 @@ const messages = {
     "contactPhoneVal": "Phone number",
     "contactEmailVal": "Email address",
     "contactSubject": "Subject (optional)",
-    "privacyNote": "100% local static code · Never expires · Zero upload",
+    "privacyNote": "100% local · Zero upload",
     "advTitle": "Style & print options",
     "eccLabel": "Error correction",
     "eccAutoHigh": "Locked to H (30%) for center mark",
@@ -1159,7 +1297,7 @@ const messages = {
     "uploadLogo": "Upload logo",
     "clearLogo": "Remove",
     "emptyHint": "Enter content to generate instantly on your device",
-    "metaReady": "Static · Quiet Zone 4 · Offline",
+    "metaReady": "Static · Permanent · Offline",
     "downloadPng": "Download PNG",
     "downloadSvg": "Download SVG",
     "copyImage": "Copy image",
@@ -1188,7 +1326,17 @@ const messages = {
     "helpStatic": "True static QR codes: your URL, Wi-Fi, or text is encoded directly into the pattern. There is no redirect server, no 7-day expiry, and no scan tracking.",
     "helpPrivacy": "100% local & private: everything runs inside your browser. Wi-Fi passwords, contact details, and uploaded logos never leave your device and are never saved to storage.",
     "helpPrint": "Print-ready output: download vector SVG for sharp printing at any size, or high-resolution PNG (up to 2048 px). A standard 4-module Quiet Zone is always preserved for fast scanning.",
-    "otherApps": "Explore more apps by TaiOne ↗"
+    "otherApps": "Explore more apps by TaiOne ↗",
+    "undo": "Undo",
+    "restored": "Restored",
+    "invalidPhone": "Enter a valid phone number (digits or +).",
+    "invalidEmail": "Enter a valid email address.",
+    "logoLoadFailed": "Could not read that image. Please try another file.",
+    "metaScanEasy": "Easy to scan",
+    "metaScanMedium": "Standard density",
+    "metaScanDense": "Dense code · print larger for easy scanning",
+    "metaScanWarn": "Check color contrast before printing",
+    "payloadLabel": "Encoded"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -1250,7 +1398,7 @@ const messages = {
     "contactPhoneVal": "電話號碼",
     "contactEmailVal": "Email 信箱",
     "contactSubject": "信件主旨（選填）",
-    "privacyNote": "100% 本機直出真靜態 · 永久有效 · 零上傳",
+    "privacyNote": "100% 本機生成 · 零上傳",
     "advTitle": "樣式與印刷設定",
     "eccLabel": "容錯等級",
     "eccAutoHigh": "已啟用中央標記，自動鎖定高容錯 H (30%)",
@@ -1263,7 +1411,7 @@ const messages = {
     "uploadLogo": "上傳本機 Logo",
     "clearLogo": "移除",
     "emptyHint": "輸入內容即在本機即時生成，不經任何伺服器",
-    "metaReady": "真靜態 · 標準靜區 4 · 離線可用",
+    "metaReady": "真靜態 · 永久有效 · 離線可用",
     "downloadPng": "下載 PNG",
     "downloadSvg": "下載 SVG",
     "copyImage": "複製圖片",
@@ -1292,7 +1440,17 @@ const messages = {
     "helpStatic": "真靜態永久有效：所有網址、Wi-Fi 或文字都直接編碼在圖形內，不偷包短網址轉址、不會 7 天過期，也沒有掃描追蹤。",
     "helpPrivacy": "100% 本機零上傳：所有運算都在你的瀏覽器完成；Wi-Fi 密碼、名片資料與上傳的 Logo 絕不外傳，也不會自動寫入本機儲存空間。",
     "helpPrint": "印刷級輸出：支援無限放大不模糊的向量 SVG 與最高 2048 px 高解析 PNG，並強制保留 4 格標準靜區（Quiet Zone）確保手機秒掃。",
-    "otherApps": "查看 TaiOne 的其他應用程式 ↗"
+    "otherApps": "查看 TaiOne 的其他應用程式 ↗",
+    "undo": "復原",
+    "restored": "已復原",
+    "invalidPhone": "請輸入有效電話號碼（數字或 +）。",
+    "invalidEmail": "請輸入有效的 Email 信箱。",
+    "logoLoadFailed": "無法讀取此圖檔，請改選其他圖片。",
+    "metaScanEasy": "好掃描",
+    "metaScanMedium": "標準密度",
+    "metaScanDense": "內容較密 · 印大一點更好掃",
+    "metaScanWarn": "建議先調高對比再印製",
+    "payloadLabel": "實際編碼"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -1354,7 +1512,7 @@ const messages = {
     "contactPhoneVal": "电话号码",
     "contactEmailVal": "邮箱地址",
     "contactSubject": "邮件主题（选填）",
-    "privacyNote": "100% 本地真静态生成 · 永久有效 · 零上传",
+    "privacyNote": "100% 本地生成 · 零上传",
     "advTitle": "样式与印刷设置",
     "eccLabel": "容错级别",
     "eccAutoHigh": "已启用中心标记，自动锁定高容错 H (30%)",
@@ -1367,7 +1525,7 @@ const messages = {
     "uploadLogo": "上传本地 Logo",
     "clearLogo": "移除",
     "emptyHint": "输入内容即可在本地实时生成，不经过任何服务器",
-    "metaReady": "真静态 · 标准静区 4 · 离线可用",
+    "metaReady": "真静态 · 永久有效 · 离线可用",
     "downloadPng": "下载 PNG",
     "downloadSvg": "下载 SVG",
     "copyImage": "复制图片",
@@ -1396,7 +1554,17 @@ const messages = {
     "helpStatic": "真静态永久有效：网址、Wi-Fi 或文本直接编码在图案中，无短链跳转、不会过期，也没有扫描追踪。",
     "helpPrivacy": "100% 本地零上传：全部运算在浏览器内完成，Wi-Fi 密码、名片信息与本地 Logo 绝不外传，也不自动存入本地存储。",
     "helpPrint": "印刷级导出：支持无限缩放清晰的矢量 SVG 与最高 2048 px 高清 PNG，始终保留 4 格标准静区确保快速识别。",
-    "otherApps": "查看 TaiOne 的其他应用 ↗"
+    "otherApps": "查看 TaiOne 的其他应用 ↗",
+    "undo": "撤销",
+    "restored": "已恢复",
+    "invalidPhone": "请输入有效的电话号码（数字或 +）。",
+    "invalidEmail": "请输入有效的邮箱地址。",
+    "logoLoadFailed": "无法读取该图片，请改选其他文件。",
+    "metaScanEasy": "易扫描",
+    "metaScanMedium": "标准密度",
+    "metaScanDense": "内容较密 · 印大一些更好扫",
+    "metaScanWarn": "建议先调高对比度再印制",
+    "payloadLabel": "实际编码"
   },
   "ja": {
     "name": "日本語",
@@ -1458,7 +1626,7 @@ const messages = {
     "contactPhoneVal": "電話番号",
     "contactEmailVal": "メールアドレス",
     "contactSubject": "件名（任意）",
-    "privacyNote": "完全ローカル生成・有効期限なし・送信ゼロ",
+    "privacyNote": "完全ローカル生成・送信ゼロ",
     "advTitle": "スタイルと印刷設定",
     "eccLabel": "誤り訂正レベル",
     "eccAutoHigh": "中央マーク使用中は H (30%) に自動固定",
@@ -1471,7 +1639,7 @@ const messages = {
     "uploadLogo": "ロゴを選択",
     "clearLogo": "削除",
     "emptyHint": "内容を入力すると端末内で即座に生成されます",
-    "metaReady": "静的QR · 静区4 · オフライン対応",
+    "metaReady": "静的QR · 永久有効 · オフライン",
     "downloadPng": "PNG を保存",
     "downloadSvg": "SVG を保存",
     "copyImage": "画像をコピー",
@@ -1500,7 +1668,17 @@ const messages = {
     "helpStatic": "永久に使える静的QR：入力内容をそのままコード化します。短縮URL転送、期限切れ、アクセス追跡は一切ありません。",
     "helpPrivacy": "100%ローカル処理：Wi-Fiパスワードや連絡先、ロゴ画像はブラウザ外へ送信されず、保存もされません。",
     "helpPrint": "印刷品質：拡大しても鮮明なベクターSVGと最大2048pxのPNGに対応し、標準の4モジュール余白を常に確保します。",
-    "otherApps": "TaiOne の他のアプリを見る ↗"
+    "otherApps": "TaiOne の他のアプリを見る ↗",
+    "undo": "元に戻す",
+    "restored": "元に戻しました",
+    "invalidPhone": "有効な電話番号（数字または +）を入力してください。",
+    "invalidEmail": "有効なメールアドレスを入力してください。",
+    "logoLoadFailed": "画像を読み込めませんでした。別のファイルをお試しください。",
+    "metaScanEasy": "読み取りやすい",
+    "metaScanMedium": "標準密度",
+    "metaScanDense": "情報量多め・大きめの印刷推奨",
+    "metaScanWarn": "印刷前にコントラストを確認してください",
+    "payloadLabel": "エンコード内容"
   },
   "ko": {
     "name": "한국어",
@@ -1562,7 +1740,7 @@ const messages = {
     "contactPhoneVal": "전화번호",
     "contactEmailVal": "이메일 주소",
     "contactSubject": "제목 (선택)",
-    "privacyNote": "100% 로컬 정적 생성 · 영구 유효 · 서버 전송 없음",
+    "privacyNote": "100% 로컬 생성 · 서버 전송 없음",
     "advTitle": "스타일 및 인쇄 설정",
     "eccLabel": "오류 복원 수준",
     "eccAutoHigh": "중앙 표시 사용 시 H (30%)로 자동 고정",
@@ -1575,7 +1753,7 @@ const messages = {
     "uploadLogo": "로고 업로드",
     "clearLogo": "제거",
     "emptyHint": "내용을 입력하면 기기에서 즉시 생성됩니다",
-    "metaReady": "정적 · 여백 4 · 오프라인",
+    "metaReady": "정적 · 영구 유효 · 오프라인",
     "downloadPng": "PNG 다운로드",
     "downloadSvg": "SVG 다운로드",
     "copyImage": "이미지 복사",
@@ -1604,7 +1782,17 @@ const messages = {
     "helpStatic": "영구적인 정적 QR 코드: URL, Wi-Fi, 텍스트를 코드에 직접 담습니다. 단축 링크, 만료, 스캔 추적이 없습니다.",
     "helpPrivacy": "100% 로컬 처리: 모든 작업이 브라우저 안에서 실행되며 Wi-Fi 비밀번호, 명함, 로고는 절대 외부로 전송되거나 저장되지 않습니다.",
     "helpPrint": "인쇄용 품질: 깨지지 않는 벡터 SVG와 최대 2048px 고해상도 PNG를 지원하며 표준 4모듈 여백을 유지합니다.",
-    "otherApps": "TaiOne의 다른 앱 보기 ↗"
+    "otherApps": "TaiOne의 다른 앱 보기 ↗",
+    "undo": "실행 취소",
+    "restored": "복원됨",
+    "invalidPhone": "유효한 전화번호(숫자 또는 +)를 입력하세요.",
+    "invalidEmail": "유효한 이메일 주소를 입력하세요.",
+    "logoLoadFailed": "이미지를 불러올 수 없습니다. 다른 파일을 선택하세요.",
+    "metaScanEasy": "스캔 쉬움",
+    "metaScanMedium": "표준 밀도",
+    "metaScanDense": "밀도 높음 · 크게 인쇄 권장",
+    "metaScanWarn": "인쇄 전 색상 대비를 확인하세요",
+    "payloadLabel": "인코딩 내용"
   },
   "es": {
     "name": "Español",
@@ -1666,7 +1854,7 @@ const messages = {
     "contactPhoneVal": "Número de teléfono",
     "contactEmailVal": "Dirección de correo",
     "contactSubject": "Asunto (opcional)",
-    "privacyNote": "100% local y estático · No caduca · Sin subidas",
+    "privacyNote": "100% local · Sin subidas",
     "advTitle": "Estilo e impresión",
     "eccLabel": "Corrección de errores",
     "eccAutoHigh": "Bloqueado en H (30%) por la marca central",
@@ -1679,7 +1867,7 @@ const messages = {
     "uploadLogo": "Subir logo",
     "clearLogo": "Quitar",
     "emptyHint": "Escribe o pega contenido para generar al instante en tu dispositivo",
-    "metaReady": "Estático · Zona 4 · Sin conexión",
+    "metaReady": "Estático · Permanente · Sin conexión",
     "downloadPng": "Descargar PNG",
     "downloadSvg": "Descargar SVG",
     "copyImage": "Copiar imagen",
@@ -1708,7 +1896,17 @@ const messages = {
     "helpStatic": "Códigos QR estáticos reales: el contenido se codifica directamente en el patrón, sin redirecciones, sin caducidad ni rastreo.",
     "helpPrivacy": "100% local y privado: todo ocurre en tu navegador. Contraseñas Wi-Fi, contactos y logos nunca se suben ni se guardan.",
     "helpPrint": "Calidad de imprenta: descarga SVG vectorial o PNG hasta 2048 px, siempre con zona tranquila estándar de 4 módulos.",
-    "otherApps": "Ver más aplicaciones de TaiOne ↗"
+    "otherApps": "Ver más aplicaciones de TaiOne ↗",
+    "undo": "Deshacer",
+    "restored": "Restaurado",
+    "invalidPhone": "Introduce un número de teléfono válido (dígitos o +).",
+    "invalidEmail": "Introduce una dirección de correo válida.",
+    "logoLoadFailed": "No se pudo leer esa imagen. Prueba con otro archivo.",
+    "metaScanEasy": "Fácil de escanear",
+    "metaScanMedium": "Densidad estándar",
+    "metaScanDense": "Código denso · imprime más grande",
+    "metaScanWarn": "Revisa el contraste antes de imprimir",
+    "payloadLabel": "Codificado"
   },
   "pt": {
     "name": "Português",
@@ -1770,7 +1968,7 @@ const messages = {
     "contactPhoneVal": "Número de telefone",
     "contactEmailVal": "Endereço de e-mail",
     "contactSubject": "Assunto (opcional)",
-    "privacyNote": "100% local e estático · Não expira · Zero envio",
+    "privacyNote": "100% local · Zero envio",
     "advTitle": "Estilo e impressão",
     "eccLabel": "Correção de erros",
     "eccAutoHigh": "Travado em H (30%) para marca central",
@@ -1783,7 +1981,7 @@ const messages = {
     "uploadLogo": "Enviar logo",
     "clearLogo": "Remover",
     "emptyHint": "Digite o conteúdo para gerar instantaneamente no seu dispositivo",
-    "metaReady": "Estático · Margem 4 · Offline",
+    "metaReady": "Estático · Permanente · Offline",
     "downloadPng": "Baixar PNG",
     "downloadSvg": "Baixar SVG",
     "copyImage": "Copiar imagem",
@@ -1812,7 +2010,17 @@ const messages = {
     "helpStatic": "QR estático de verdade: o conteúdo fica gravado direto no padrão, sem redirecionamento, sem prazo e sem rastreamento.",
     "helpPrivacy": "100% local: tudo roda no navegador. Senhas de Wi-Fi, contatos e logos nunca saem do dispositivo nem são salvos.",
     "helpPrint": "Pronto para impressão: baixe SVG vetorial ou PNG de até 2048 px, sempre preservando a margem padrão de 4 módulos.",
-    "otherApps": "Ver mais aplicativos de TaiOne ↗"
+    "otherApps": "Ver mais aplicativos de TaiOne ↗",
+    "undo": "Desfazer",
+    "restored": "Restaurado",
+    "invalidPhone": "Digite um número de telefone válido (dígitos ou +).",
+    "invalidEmail": "Digite um endereço de e-mail válido.",
+    "logoLoadFailed": "Não foi possível ler esta imagem. Tente outro arquivo.",
+    "metaScanEasy": "Fácil de ler",
+    "metaScanMedium": "Densidade padrão",
+    "metaScanDense": "Código denso · imprima maior",
+    "metaScanWarn": "Verifique o contraste antes de imprimir",
+    "payloadLabel": "Codificado"
   },
   "fr": {
     "name": "Français",
@@ -1874,7 +2082,7 @@ const messages = {
     "contactPhoneVal": "Numéro de téléphone",
     "contactEmailVal": "Adresse e-mail",
     "contactSubject": "Objet (facultatif)",
-    "privacyNote": "100 % local et statique · Permanent · Zéro envoi",
+    "privacyNote": "100 % local · Zéro envoi",
     "advTitle": "Style et impression",
     "eccLabel": "Correction d’erreur",
     "eccAutoHigh": "Verrouillé sur H (30 %) pour le repère central",
@@ -1887,7 +2095,7 @@ const messages = {
     "uploadLogo": "Importer logo",
     "clearLogo": "Retirer",
     "emptyHint": "Saisissez du contenu pour générer instantanément sur votre appareil",
-    "metaReady": "Statique · Marge 4 · Hors ligne",
+    "metaReady": "Statique · Permanent · Hors ligne",
     "downloadPng": "Télécharger PNG",
     "downloadSvg": "Télécharger SVG",
     "copyImage": "Copier l’image",
@@ -1916,7 +2124,17 @@ const messages = {
     "helpStatic": "Vrais QR codes statiques : vos données sont encodées directement dans le motif, sans lien de redirection ni date d’expiration.",
     "helpPrivacy": "100 % local : tout fonctionne dans votre navigateur. Mots de passe Wi-Fi, contacts et logos ne quittent jamais votre appareil.",
     "helpPrint": "Prêt pour l’impression : export SVG vectoriel et PNG jusqu’à 2048 px avec zone calme standard de 4 modules.",
-    "otherApps": "Découvrir d’autres outils de TaiOne ↗"
+    "otherApps": "Découvrir d’autres outils de TaiOne ↗",
+    "undo": "Annuler",
+    "restored": "Restauré",
+    "invalidPhone": "Saisissez un numéro de téléphone valide (chiffres ou +).",
+    "invalidEmail": "Saisissez une adresse e-mail valide.",
+    "logoLoadFailed": "Impossible de lire cette image. Essayez un autre fichier.",
+    "metaScanEasy": "Facile à scanner",
+    "metaScanMedium": "Densité standard",
+    "metaScanDense": "Code dense · imprimez plus grand",
+    "metaScanWarn": "Vérifiez le contraste avant impression",
+    "payloadLabel": "Encodé"
   },
   "de": {
     "name": "Deutsch",
@@ -1978,7 +2196,7 @@ const messages = {
     "contactPhoneVal": "Telefonnummer",
     "contactEmailVal": "E-Mail-Adresse",
     "contactSubject": "Betreff (optional)",
-    "privacyNote": "100 % lokal & statisch · Läuft nie ab · Kein Upload",
+    "privacyNote": "100 % lokal · Kein Upload",
     "advTitle": "Stil- & Druckoptionen",
     "eccLabel": "Fehlerkorrektur",
     "eccAutoHigh": "Für Mittelmarke auf H (30 %) gesperrt",
@@ -1991,7 +2209,7 @@ const messages = {
     "uploadLogo": "Logo wählen",
     "clearLogo": "Entfernen",
     "emptyHint": "Inhalt eingeben, um den Code sofort lokal zu erzeugen",
-    "metaReady": "Statisch · Ruhezone 4 · Offline",
+    "metaReady": "Statisch · Dauerhaft · Offline",
     "downloadPng": "PNG laden",
     "downloadSvg": "SVG laden",
     "copyImage": "Bild kopieren",
@@ -2020,7 +2238,17 @@ const messages = {
     "helpStatic": "Echte statische QR-Codes: URL, WLAN oder Text stehen direkt im Muster — kein Ablaufdatum, keine Weiterleitung, kein Tracking.",
     "helpPrivacy": "100 % lokal: Alles läuft im Browser. WLAN-Passwörter, Kontakte und Logos verlassen nie dein Gerät.",
     "helpPrint": "Druckfertig: Vektor-SVG für beliebige Größen oder hochauflösendes PNG bis 2048 px mit fester 4-Modul-Ruhezone.",
-    "otherApps": "Weitere Apps von TaiOne ansehen ↗"
+    "otherApps": "Weitere Apps von TaiOne ansehen ↗",
+    "undo": "Rückgängig",
+    "restored": "Wiederhergestellt",
+    "invalidPhone": "Gib eine gültige Telefonnummer ein (Ziffern oder +).",
+    "invalidEmail": "Gib eine gültige E-Mail-Adresse ein.",
+    "logoLoadFailed": "Bild konnte nicht geladen werden. Bitte andere Datei wählen.",
+    "metaScanEasy": "Leicht scanbar",
+    "metaScanMedium": "Standarddichte",
+    "metaScanDense": "Hohe Dichte · größer drucken",
+    "metaScanWarn": "Kontrast vor dem Drucken prüfen",
+    "payloadLabel": "Kodiert"
   },
   "it": {
     "name": "Italiano",
@@ -2082,7 +2310,7 @@ const messages = {
     "contactPhoneVal": "Numero di telefono",
     "contactEmailVal": "Indirizzo email",
     "contactSubject": "Oggetto (opzionale)",
-    "privacyNote": "100% locale e statico · Non scade · Zero invii",
+    "privacyNote": "100% locale · Zero caricamenti",
     "advTitle": "Stile e stampa",
     "eccLabel": "Correzione errori",
     "eccAutoHigh": "Bloccato su H (30%) per il simbolo centrale",
@@ -2095,7 +2323,7 @@ const messages = {
     "uploadLogo": "Carica logo",
     "clearLogo": "Rimuovi",
     "emptyHint": "Inserisci il contenuto per generarlo subito sul tuo dispositivo",
-    "metaReady": "Statico · Margine 4 · Offline",
+    "metaReady": "Statico · Permanente · Offline",
     "downloadPng": "Scarica PNG",
     "downloadSvg": "Scarica SVG",
     "copyImage": "Copia immagine",
@@ -2124,7 +2352,17 @@ const messages = {
     "helpStatic": "Codici QR realmente statici: i dati sono codificati direttamente nel disegno, senza scadenza né tracciamento.",
     "helpPrivacy": "100% locale: tutto avviene nel browser. Password Wi-Fi, contatti e loghi non vengono mai caricati né salvati.",
     "helpPrint": "Pronto per la stampa: SVG vettoriale e PNG fino a 2048 px, con zona di rispetto standard di 4 moduli.",
-    "otherApps": "Scopri altre app di TaiOne ↗"
+    "otherApps": "Scopri altre app di TaiOne ↗",
+    "undo": "Annulla",
+    "restored": "Ripristinato",
+    "invalidPhone": "Inserisci un numero di telefono valido (cifre o +).",
+    "invalidEmail": "Inserisci un indirizzo email valido.",
+    "logoLoadFailed": "Impossibile leggere questa immagine. Prova un altro file.",
+    "metaScanEasy": "Facile da scansionare",
+    "metaScanMedium": "Densità standard",
+    "metaScanDense": "Codice denso · stampa più grande",
+    "metaScanWarn": "Controlla il contrasto prima di stampare",
+    "payloadLabel": "Codificato"
   },
   "ru": {
     "name": "Русский",
@@ -2186,7 +2424,7 @@ const messages = {
     "contactPhoneVal": "Номер телефона",
     "contactEmailVal": "Адрес эл. почты",
     "contactSubject": "Тема (необязательно)",
-    "privacyNote": "100% локально · Без срока действия · Без отправки",
+    "privacyNote": "100% локально · Без отправки",
     "advTitle": "Стиль и печать",
     "eccLabel": "Коррекция ошибок",
     "eccAutoHigh": "Зафиксировано на H (30%) для центральной метки",
@@ -2199,7 +2437,7 @@ const messages = {
     "uploadLogo": "Выбрать логотип",
     "clearLogo": "Удалить",
     "emptyHint": "Введите данные — код мгновенно создастся на вашем устройстве",
-    "metaReady": "Статический · Поля 4 · Офлайн",
+    "metaReady": "Статический · Бессрочный · Офлайн",
     "downloadPng": "Скачать PNG",
     "downloadSvg": "Скачать SVG",
     "copyImage": "Копировать",
@@ -2228,7 +2466,17 @@ const messages = {
     "helpStatic": "Настоящие статические QR-коды: данные кодируются напрямую, без редиректов, срока годности и отслеживания.",
     "helpPrivacy": "100% локально: всё работает в браузере. Пароли Wi-Fi, контакты и логотипы никогда не загружаются на сервер.",
     "helpPrint": "Для печати: векторный SVG любого масштаба и PNG до 2048 px со стандартной зоной покоя в 4 модуля.",
-    "otherApps": "Другие приложения TaiOne ↗"
+    "otherApps": "Другие приложения TaiOne ↗",
+    "undo": "Отменить",
+    "restored": "Восстановлено",
+    "invalidPhone": "Введите корректный номер телефона (цифры или +).",
+    "invalidEmail": "Введите корректный адрес электронной почты.",
+    "logoLoadFailed": "Не удалось прочитать изображение. Выберите другой файл.",
+    "metaScanEasy": "Легко сканируется",
+    "metaScanMedium": "Стандартная плотность",
+    "metaScanDense": "Плотный код · печатайте крупнее",
+    "metaScanWarn": "Проверьте контраст перед печатью",
+    "payloadLabel": "Закодировано"
   },
   "tr": {
     "name": "Türkçe",
@@ -2290,7 +2538,7 @@ const messages = {
     "contactPhoneVal": "Telefon numarası",
     "contactEmailVal": "E-posta adresi",
     "contactSubject": "Konu (isteğe bağlı)",
-    "privacyNote": "%100 yerel statik kod · Süresiz · Yükleme yok",
+    "privacyNote": "%100 yerel · Yükleme yok",
     "advTitle": "Stil ve baskı ayarları",
     "eccLabel": "Hata düzeltme",
     "eccAutoHigh": "Orta işaret için H (%30) olarak kilitlendi",
@@ -2303,7 +2551,7 @@ const messages = {
     "uploadLogo": "Logo yükle",
     "clearLogo": "Kaldır",
     "emptyHint": "Cihazınızda anında oluşturmak için içerik girin",
-    "metaReady": "Statik · Kenar 4 · Çevrimdışı",
+    "metaReady": "Statik · Kalıcı · Çevrimdışı",
     "downloadPng": "PNG indir",
     "downloadSvg": "SVG indir",
     "copyImage": "Görseli kopyala",
@@ -2332,7 +2580,17 @@ const messages = {
     "helpStatic": "Gerçek statik QR kodları: içerik doğrudan desene kodlanır; yönlendirme, süre dolması veya takip yoktur.",
     "helpPrivacy": "%100 yerel ve gizli: her şey tarayıcıda çalışır. Wi-Fi parolaları, kişiler ve logolar asla sunucuya gönderilmez.",
     "helpPrint": "Baskıya hazır: her boyutta keskin vektör SVG ve 2048 px’e kadar PNG, standart 4 modül boşlukla.",
-    "otherApps": "TaiOne’ın diğer uygulamalarını gör ↗"
+    "otherApps": "TaiOne’ın diğer uygulamalarını gör ↗",
+    "undo": "Geri al",
+    "restored": "Geri yüklendi",
+    "invalidPhone": "Geçerli bir telefon numarası girin (rakamlar veya +).",
+    "invalidEmail": "Geçerli bir e-posta adresi girin.",
+    "logoLoadFailed": "Bu görsel okunamadı. Başka bir dosya deneyin.",
+    "metaScanEasy": "Kolay taranır",
+    "metaScanMedium": "Standart yoğunluk",
+    "metaScanDense": "Yoğun kod · daha büyük yazdırın",
+    "metaScanWarn": "Yazdırmadan önce kontrastı kontrol edin",
+    "payloadLabel": "Kodlanan"
   },
   "ar": {
     "name": "العربية",
@@ -2394,7 +2652,7 @@ const messages = {
     "contactPhoneVal": "رقم الهاتف",
     "contactEmailVal": "عنوان البريد الإلكتروني",
     "contactSubject": "الموضوع (اختياري)",
-    "privacyNote": "محلي 100% وثابت · لا تنتهي صلاحيته · دون رفع",
+    "privacyNote": "محلي 100% · دون أي رفع",
     "advTitle": "خيارات النمط والطباعة",
     "eccLabel": "تصحيح الأخطاء",
     "eccAutoHigh": "مقفل على H (30%) لوجود علامة وسطى",
@@ -2407,7 +2665,7 @@ const messages = {
     "uploadLogo": "رفع شعار",
     "clearLogo": "إزالة",
     "emptyHint": "أدخل المحتوى ليتم إنشاؤه فورًا على جهازك",
-    "metaReady": "ثابت · هامش 4 · دون اتصال",
+    "metaReady": "ثابت · دائم · دون إنترنت",
     "downloadPng": "تنزيل PNG",
     "downloadSvg": "تنزيل SVG",
     "copyImage": "نسخ الصورة",
@@ -2436,7 +2694,17 @@ const messages = {
     "helpStatic": "رموز QR ثابتة حقيقية: يُرمَّز المحتوى مباشرة داخل النمط دون روابط مختصرة أو انتهاء صلاحية أو تتبّع.",
     "helpPrivacy": "خصوصية محلية 100%: يعمل كل شيء داخل متصفحك ولا تغادر كلمات مرور الواي فاي أو جهات الاتصال جهازك أبدًا.",
     "helpPrint": "جاهز للطباعة: تنزيل SVG متجهي حاد بأي حجم أو PNG حتى 2048 بكسل مع هامش قياسي من 4 وحدات.",
-    "otherApps": "استكشف تطبيقات TaiOne الأخرى ↗"
+    "otherApps": "استكشف تطبيقات TaiOne الأخرى ↗",
+    "undo": "تراجع",
+    "restored": "تمت الاستعادة",
+    "invalidPhone": "أدخل رقم هاتف صالحًا (أرقام أو +).",
+    "invalidEmail": "أدخل عنوان بريد إلكتروني صالحًا.",
+    "logoLoadFailed": "تعذرت قراءة هذه الصورة. جرّب ملفًا آخر.",
+    "metaScanEasy": "سهل المسح",
+    "metaScanMedium": "كثافة قياسية",
+    "metaScanDense": "كثيف · اطبعه بحجم أكبر لسهولة المسح",
+    "metaScanWarn": "تحقق من تباين الألوان قبل الطباعة",
+    "payloadLabel": "المحتوى المُرمّز"
   },
   "hi": {
     "name": "हिन्दी",
@@ -2498,7 +2766,7 @@ const messages = {
     "contactPhoneVal": "फ़ोन नंबर",
     "contactEmailVal": "ईमेल पता",
     "contactSubject": "विषय (वैकल्पिक)",
-    "privacyNote": "100% लोकल स्टैटिक कोड · कभी एक्सपायर नहीं · ज़ीरो अपलोड",
+    "privacyNote": "100% लोकल · कोई अपलोड नहीं",
     "advTitle": "स्टाइल और प्रिंट विकल्प",
     "eccLabel": "त्रुटि सुधार",
     "eccAutoHigh": "मध्य चिह्न के लिए H (30%) पर लॉक",
@@ -2511,7 +2779,7 @@ const messages = {
     "uploadLogo": "लोगो चुनें",
     "clearLogo": "हटाएँ",
     "emptyHint": "अपने डिवाइस पर तुरंत QR बनाने के लिए सामग्री लिखें",
-    "metaReady": "स्टैटिक · मार्जिन 4 · ऑफ़लाइन",
+    "metaReady": "स्थिर · स्थायी · ऑफ़लाइन",
     "downloadPng": "PNG डाउनलोड करें",
     "downloadSvg": "SVG डाउनलोड करें",
     "copyImage": "इमेज कॉपी करें",
@@ -2540,7 +2808,17 @@ const messages = {
     "helpStatic": "सच्चे स्टैटिक QR कोड: सामग्री सीधे पैटर्न में एन्कोड होती है—कोई रीडायरेक्ट, एक्सपायरी या ट्रैकिंग नहीं।",
     "helpPrivacy": "100% लोकल: सब कुछ ब्राउज़र में चलता है। Wi-Fi पासवर्ड, संपर्क और लोगो कभी अपलोड या सेव नहीं होते।",
     "helpPrint": "प्रिंट के लिए तैयार: किसी भी आकार में साफ़ वेक्टर SVG और 2048 px तक PNG, मानक 4-मॉड्यूल मार्जिन के साथ।",
-    "otherApps": "TaiOne के अन्य ऐप देखें ↗"
+    "otherApps": "TaiOne के अन्य ऐप देखें ↗",
+    "undo": "पूर्ववत करें",
+    "restored": "पुनर्स्थापित किया गया",
+    "invalidPhone": "कृपया मान्य फ़ोन नंबर (अंक या +) दर्ज करें।",
+    "invalidEmail": "कृपया मान्य ईमेल पता दर्ज करें।",
+    "logoLoadFailed": "यह छवि पढ़ी नहीं जा सकी। कृपया दूसरी फ़ाइल चुनें।",
+    "metaScanEasy": "आसानी से स्कैन होगा",
+    "metaScanMedium": "मानक घनत्व",
+    "metaScanDense": "घना कोड · बड़ा प्रिंट करें",
+    "metaScanWarn": "प्रिंट करने से पहले रंग कंट्रास्ट जांचें",
+    "payloadLabel": "एन्कोड किया गया"
   },
   "bn": {
     "name": "বাংলা",
@@ -2602,7 +2880,7 @@ const messages = {
     "contactPhoneVal": "ফোন নম্বর",
     "contactEmailVal": "ইমেইল ঠিকানা",
     "contactSubject": "বিষয় (ঐচ্ছিক)",
-    "privacyNote": "১০০% লোকাল স্ট্যাটিক কোড · মেয়াদোত্তীর্ণ হয় না · আপলোড নেই",
+    "privacyNote": "১০০% লোকাল · কোনো আপলোড নেই",
     "advTitle": "স্টাইল ও প্রিন্ট অপশন",
     "eccLabel": "ত্রুটি সংশোধন",
     "eccAutoHigh": "মাঝের চিহ্নের জন্য H (30%) লক করা হয়েছে",
@@ -2615,7 +2893,7 @@ const messages = {
     "uploadLogo": "লোগো নির্বাচন",
     "clearLogo": "মুছুন",
     "emptyHint": "আপনার ডিভাইসে তাৎক্ষণিক তৈরি করতে বিষয়বস্তু লিখুন",
-    "metaReady": "স্ট্যাটিক · মার্জিন ৪ · অফলাইন",
+    "metaReady": "স্থির · স্থায়ী · অফলাইন",
     "downloadPng": "PNG ডাউনলোড",
     "downloadSvg": "SVG ডাউনলোড",
     "copyImage": "ছবি কপি",
@@ -2644,7 +2922,17 @@ const messages = {
     "helpStatic": "আসল স্ট্যাটিক QR কোড: তথ্য সরাসরি প্যাটার্নে এনকোড হয়, কোনো রিডাইরেক্ট বা মেয়াদ শেষ হওয়ার ঝুঁকি নেই।",
     "helpPrivacy": "১০০% লোকাল: সব কাজ ব্রাউজারে চলে। Wi-Fi পাসওয়ার্ড, কন্টাক্ট বা লোগো কখনোই সার্ভারে যায় না।",
     "helpPrint": "প্রিন্ট উপযোগী: যেকোনো মাপে স্পষ্ট ভেক্টর SVG এবং সর্বোচ্চ 2048 px PNG, স্ট্যান্ডার্ড ৪ মডিউল মার্জিনসহ।",
-    "otherApps": "TaiOne-এর আরও অ্যাপ দেখুন ↗"
+    "otherApps": "TaiOne-এর আরও অ্যাপ দেখুন ↗",
+    "undo": "পূর্বাবস্থায় ফেরান",
+    "restored": "পুনরুদ্ধার হয়েছে",
+    "invalidPhone": "সঠিক ফোন নম্বর (সংখ্যা বা +) লিখুন।",
+    "invalidEmail": "সঠিক ইমেইল ঠিকানা লিখুন।",
+    "logoLoadFailed": "এই ছবিটি পড়া যায়নি। অন্য একটি ফাইল চেষ্টা করুন।",
+    "metaScanEasy": "সহজে স্ক্যানযোগ্য",
+    "metaScanMedium": "স্বাভাবিক ঘনত্ব",
+    "metaScanDense": "ঘন কোড · বড় করে প্রিন্ট করুন",
+    "metaScanWarn": "প্রিন্টের আগে রঙের কনট্রাস্ট যাচাই করুন",
+    "payloadLabel": "এনকোড করা"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -2706,7 +2994,7 @@ const messages = {
     "contactPhoneVal": "Nomor telepon",
     "contactEmailVal": "Alamat email",
     "contactSubject": "Subjek (opsional)",
-    "privacyNote": "100% lokal & statis · Permanen · Tanpa unggah",
+    "privacyNote": "100% lokal · Tanpa unggah",
     "advTitle": "Gaya & cetak",
     "eccLabel": "Koreksi kesalahan",
     "eccAutoHigh": "Dikunci ke H (30%) untuk tanda tengah",
@@ -2719,7 +3007,7 @@ const messages = {
     "uploadLogo": "Unggah logo",
     "clearLogo": "Hapus",
     "emptyHint": "Masukkan konten untuk membuat kode langsung di perangkat Anda",
-    "metaReady": "Statis · Zona 4 · Luring",
+    "metaReady": "Statis · Permanen · Offline",
     "downloadPng": "Unduh PNG",
     "downloadSvg": "Unduh SVG",
     "copyImage": "Salin gambar",
@@ -2748,7 +3036,17 @@ const messages = {
     "helpStatic": "Kode QR statis asli: URL, Wi-Fi, atau teks dikodekan langsung ke pola tanpa pengalihan, kedaluwarsa, atau pelacakan.",
     "helpPrivacy": "100% lokal: semuanya berjalan di browser. Kata sandi Wi-Fi, kontak, dan logo tidak pernah diunggah atau disimpan.",
     "helpPrint": "Siap cetak: unduh SVG vektor tajam di ukuran apa pun atau PNG hingga 2048 px dengan zona tenang 4 modul.",
-    "otherApps": "Lihat aplikasi TaiOne lainnya ↗"
+    "otherApps": "Lihat aplikasi TaiOne lainnya ↗",
+    "undo": "Urungkan",
+    "restored": "Dipulihkan",
+    "invalidPhone": "Masukkan nomor telepon yang valid (angka atau +).",
+    "invalidEmail": "Masukkan alamat email yang valid.",
+    "logoLoadFailed": "Gambar tidak dapat dibaca. Coba file lain.",
+    "metaScanEasy": "Mudah dipindai",
+    "metaScanMedium": "Kepadatan standar",
+    "metaScanDense": "Kode padat · cetak lebih besar",
+    "metaScanWarn": "Periksa kontras warna sebelum mencetak",
+    "payloadLabel": "Terkode"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -2810,7 +3108,7 @@ const messages = {
     "contactPhoneVal": "Số điện thoại",
     "contactEmailVal": "Địa chỉ email",
     "contactSubject": "Tiêu đề (tùy chọn)",
-    "privacyNote": "100% cục bộ · Không hết hạn · Không tải lên",
+    "privacyNote": "100% cục bộ · Không tải lên",
     "advTitle": "Kiểu dáng & in ấn",
     "eccLabel": "Sửa lỗi",
     "eccAutoHigh": "Tự khóa mức H (30%) cho nhãn giữa",
@@ -2823,7 +3121,7 @@ const messages = {
     "uploadLogo": "Tải logo lên",
     "clearLogo": "Gỡ bỏ",
     "emptyHint": "Nhập nội dung để tạo mã ngay lập tức trên thiết bị của bạn",
-    "metaReady": "Mã tĩnh · Viền 4 · Ngoại tuyến",
+    "metaReady": "Mã tĩnh · Vĩnh viễn · Ngoại tuyến",
     "downloadPng": "Tải PNG",
     "downloadSvg": "Tải SVG",
     "copyImage": "Sao chép ảnh",
@@ -2852,7 +3150,17 @@ const messages = {
     "helpStatic": "Mã QR tĩnh thực thụ: nội dung được mã hóa trực tiếp vào hình, không chuyển hướng, không hết hạn và không theo dõi.",
     "helpPrivacy": "100% cục bộ: mọi thứ chạy trong trình duyệt. Mật khẩu Wi-Fi, danh thiếp và logo không bao giờ gửi đi hay tự lưu lại.",
     "helpPrint": "Chuẩn in ấn: tải SVG vector sắc nét mọi kích cỡ hoặc PNG tới 2048 px, luôn giữ vùng lặng chuẩn 4 mô-đun.",
-    "otherApps": "Xem thêm ứng dụng của TaiOne ↗"
+    "otherApps": "Xem thêm ứng dụng của TaiOne ↗",
+    "undo": "Hoàn tác",
+    "restored": "Đã khôi phục",
+    "invalidPhone": "Nhập số điện thoại hợp lệ (chữ số hoặc +).",
+    "invalidEmail": "Nhập địa chỉ email hợp lệ.",
+    "logoLoadFailed": "Không thể đọc ảnh này. Hãy chọn tệp khác.",
+    "metaScanEasy": "Dễ quét",
+    "metaScanMedium": "Mật độ tiêu chuẩn",
+    "metaScanDense": "Mã dày · nên in lớn hơn",
+    "metaScanWarn": "Kiểm tra độ tương phản trước khi in",
+    "payloadLabel": "Đã mã hóa"
   },
   "th": {
     "name": "ไทย",
@@ -2914,7 +3222,7 @@ const messages = {
     "contactPhoneVal": "หมายเลขโทรศัพท์",
     "contactEmailVal": "ที่อยู่อีเมล",
     "contactSubject": "หัวข้อ (ไม่บังคับ)",
-    "privacyNote": "สร้างบนเครื่อง 100% · ไม่มีวันหมดอายุ · ไม่อัปโหลด",
+    "privacyNote": "ทำงานบนเครื่อง 100% · ไม่อัปโหลด",
     "advTitle": "สไตล์และตั้งค่าการพิมพ์",
     "eccLabel": "ระดับแก้ข้อผิดพลาด",
     "eccAutoHigh": "ล็อกที่ H (30%) เมื่อใช้สัญลักษณ์ตรงกลาง",
@@ -2927,7 +3235,7 @@ const messages = {
     "uploadLogo": "อัปโหลดโลโก้",
     "clearLogo": "ลบออก",
     "emptyHint": "กรอกข้อมูลเพื่อสร้างคิวอาร์โค้ดทันทีบนอุปกรณ์ของคุณ",
-    "metaReady": "แบบคงที่ · ขอบว่าง 4 · ออฟไลน์",
+    "metaReady": "คงที่ · ถาวร · ใช้ออฟไลน์ได้",
     "downloadPng": "ดาวน์โหลด PNG",
     "downloadSvg": "ดาวน์โหลด SVG",
     "copyImage": "คัดลอกรูปภาพ",
@@ -2956,7 +3264,17 @@ const messages = {
     "helpStatic": "คิวอาร์โค้ดแบบคงที่แท้จริง: เข้ารหัสข้อมูลลงในภาพโดยตรง ไม่มีลิงก์ย่อ ไม่มีวันหมดอายุ และไม่มีการติดตาม",
     "helpPrivacy": "ทำงานบนเครื่อง 100%: รหัสผ่าน Wi-Fi นามบัตร และโลโก้จะไม่ถูกส่งออกนอกเบราว์เซอร์และไม่ถูกบันทึกไว้",
     "helpPrint": "พร้อมสำหรับงานพิมพ์: รองรับไฟล์เวกเตอร์ SVG ที่ขยายได้ไม่แตก และ PNG ความละเอียดสูงสุด 2048 px พร้อมขอบว่างมาตรฐาน 4 ช่อง",
-    "otherApps": "ดูแอปอื่น ๆ ของ TaiOne ↗"
+    "otherApps": "ดูแอปอื่น ๆ ของ TaiOne ↗",
+    "undo": "เลิกทำ",
+    "restored": "กู้คืนแล้ว",
+    "invalidPhone": "กรุณากรอกเบอร์โทรศัพท์ที่ถูกต้อง (ตัวเลขหรือ +)",
+    "invalidEmail": "กรุณากรอกอีเมลที่ถูกต้อง",
+    "logoLoadFailed": "ไม่สามารถอ่านรูปภาพนี้ได้ กรุณาลองไฟล์อื่น",
+    "metaScanEasy": "สแกนง่าย",
+    "metaScanMedium": "ความหนาแน่นมาตรฐาน",
+    "metaScanDense": "ข้อมูลหนาแน่น · ควรพิมพ์ให้ใหญ่ขึ้น",
+    "metaScanWarn": "ตรวจสอบความต่างสีก่อนพิมพ์",
+    "payloadLabel": "เนื้อหาที่เข้ารหัส"
   }
 };
 
@@ -4108,7 +4426,10 @@ exports._tests = {
   const language = el('language');
   const dialog = document.querySelector('dialog');
   const toastEl = el('toast');
+  const toastTextEl = el('toastText');
+  const toastActionEl = el('toastAction');
   let toastTimer = null;
+  let toastActionHandler = null;
 
   // Global error escape hatch
   function showFatal() {
@@ -4150,12 +4471,50 @@ exports._tests = {
     return (messages[code] && messages[code][key]) || messages.en[key] || key;
   }
 
-  function showToast(msg) {
-    if (!toastEl || !msg) return;
-    toastEl.textContent = msg;
-    toastEl.hidden = false;
+  function hideToast() {
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { toastEl.hidden = true; }, 1800);
+    toastActionHandler = null;
+    if (!toastEl) return;
+    toastEl.classList.remove('is-open', 'has-action');
+    if (toastActionEl) toastActionEl.hidden = true;
+    try {
+      if (typeof toastEl.hidePopover === 'function' && toastEl.matches(':popover-open')) {
+        toastEl.hidePopover();
+      }
+    } catch {}
+  }
+
+  function showToast(msg, opts = null) {
+    if (!toastEl || !msg) return;
+    clearTimeout(toastTimer);
+    if (toastTextEl) toastTextEl.textContent = msg;
+    else toastEl.textContent = msg;
+    const hasAction = Boolean(opts && opts.actionLabel && typeof opts.onAction === 'function');
+    toastActionHandler = hasAction ? opts.onAction : null;
+    if (toastActionEl) {
+      toastActionEl.textContent = hasAction ? opts.actionLabel : '';
+      toastActionEl.hidden = !hasAction;
+    }
+    toastEl.classList.toggle('has-action', hasAction);
+    let usedPopover = false;
+    if (typeof toastEl.showPopover === 'function') {
+      try {
+        if (toastEl.matches(':popover-open')) toastEl.hidePopover();
+        toastEl.showPopover();
+        usedPopover = true;
+      } catch {}
+    }
+    if (!usedPopover) toastEl.classList.add('is-open');
+    const ms = (opts && opts.duration) || (hasAction ? 4500 : 1800);
+    toastTimer = setTimeout(hideToast, ms);
+  }
+
+  if (toastActionEl) {
+    toastActionEl.onclick = () => {
+      const fn = toastActionHandler;
+      hideToast();
+      if (fn) fn();
+    };
   }
 
   // Non-sensitive preferences only (NEVER persist Wi-Fi passwords, vCards, or text)
@@ -4256,7 +4615,11 @@ exports._tests = {
       if (!val) return { payload: '', kind: 'contact' };
       if (kind === 'tel') {
         const clean = val.replace(/[^\d+*#]/g, '');
-        return { payload: clean ? 'tel:' + clean : '', kind: 'contact' };
+        if (!clean) return { payload: '', kind: 'contact', error: 'invalidPhone' };
+        return { payload: 'tel:' + clean, kind: 'contact' };
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) {
+        return { payload: '', kind: 'contact', error: 'invalidEmail' };
       }
       const subj = el('contactSubject').value.trim();
       const q = subj ? '?subject=' + encodeURIComponent(subj) : '';
@@ -4341,7 +4704,7 @@ exports._tests = {
     return [
       `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${total} ${total}" width="${state.pngSize}" height="${state.pngSize}" role="img" aria-label="QR Code">`,
       `<rect width="${total}" height="${total}" fill="${bg}"/>`,
-      `<path d="${d}" fill="${fg}"/>`,
+      `<path d="${d}" fill="${fg}" shape-rendering="crispEdges"/>`,
       overlay,
       `</svg>`
     ].join('');
@@ -4452,9 +4815,99 @@ exports._tests = {
     }
   }
 
+  function hasActiveModeInput() {
+    if (state.mode === 'text') return Boolean(el('textInput').value);
+    if (state.mode === 'wifi') return Boolean(el('wifiSsid').value || el('wifiPass').value || el('wifiHidden').checked || el('wifiSec').value !== 'WPA');
+    if (state.mode === 'vcard') return Boolean(el('vcName').value || el('vcPhone').value || el('vcEmail').value || el('vcOrg').value || el('vcUrl').value);
+    if (state.mode === 'contact') return Boolean(el('contactValue').value || el('contactSubject').value);
+    return false;
+  }
+
+  function captureModeSnapshot(mode) {
+    if (mode === 'text') return { text: el('textInput').value };
+    if (mode === 'wifi') {
+      return {
+        ssid: el('wifiSsid').value,
+        pass: el('wifiPass').value,
+        sec: el('wifiSec').value,
+        hidden: el('wifiHidden').checked
+      };
+    }
+    if (mode === 'vcard') {
+      return {
+        name: el('vcName').value,
+        phone: el('vcPhone').value,
+        email: el('vcEmail').value,
+        org: el('vcOrg').value,
+        url: el('vcUrl').value
+      };
+    }
+    if (mode === 'contact') {
+      return {
+        kind: el('contactKind').value,
+        val: el('contactValue').value,
+        subj: el('contactSubject').value
+      };
+    }
+    return null;
+  }
+
+  function restoreModeSnapshot(mode, snap) {
+    if (!snap) return;
+    if (mode === 'text') el('textInput').value = snap.text || '';
+    else if (mode === 'wifi') {
+      el('wifiSsid').value = snap.ssid || '';
+      el('wifiPass').value = snap.pass || '';
+      el('wifiSec').value = snap.sec || 'WPA';
+      el('wifiHidden').checked = Boolean(snap.hidden);
+      const isNone = el('wifiSec').value === 'nopass';
+      el('wifiPass').disabled = isNone;
+      el('btnTogglePass').disabled = isNone;
+    } else if (mode === 'vcard') {
+      el('vcName').value = snap.name || '';
+      el('vcPhone').value = snap.phone || '';
+      el('vcEmail').value = snap.email || '';
+      el('vcOrg').value = snap.org || '';
+      el('vcUrl').value = snap.url || '';
+    } else if (mode === 'contact') {
+      el('contactKind').value = snap.kind || 'tel';
+      el('contactValue').value = snap.val || '';
+      el('contactSubject').value = snap.subj || '';
+      syncContactKind(false);
+    }
+  }
+
+  function clearModeInputs(mode) {
+    if (mode === 'text') el('textInput').value = '';
+    else if (mode === 'wifi') {
+      el('wifiSsid').value = '';
+      el('wifiPass').value = '';
+      el('wifiSec').value = 'WPA';
+      el('wifiHidden').checked = false;
+      el('wifiPass').disabled = false;
+      el('btnTogglePass').disabled = false;
+    } else if (mode === 'vcard') {
+      el('vcName').value = '';
+      el('vcPhone').value = '';
+      el('vcEmail').value = '';
+      el('vcOrg').value = '';
+      el('vcUrl').value = '';
+    } else if (mode === 'contact') {
+      el('contactValue').value = '';
+      el('contactSubject').value = '';
+    }
+  }
+
+  function formatDisplayPayload(payload, kind) {
+    if (kind === 'wifi' && el('wifiPass').type === 'password') {
+      return payload.replace(/(;P:)([^;]+)(;H:)/, '$1••••$3');
+    }
+    return payload;
+  }
+
   function renderQR() {
     updateControlsUI();
-    const { payload, kind } = buildPayload();
+    const { payload, kind, error } = buildPayload();
     state.payload = payload;
     state.payloadType = kind;
 
@@ -4462,8 +4915,30 @@ exports._tests = {
     const errEl = el('qrError');
     const prevEl = el('qrPreview');
     const metaEl = el('qrMeta');
+    const payloadBox = el('payloadBox');
     const sumEl = el('payloadSummary');
+    const fullEl = el('payloadFull');
+    const techEl = el('techSpec');
+    const clearBtn = el('btnClear');
     const exportBtns = [el('btnDownloadPng'), el('btnDownloadSvg'), el('btnCopyPng')];
+
+    if (clearBtn) clearBtn.disabled = !hasActiveModeInput();
+
+    if (error) {
+      state.matrix = null;
+      state.qrVersion = 0;
+      state.byteLen = 0;
+      emptyEl.hidden = true;
+      prevEl.hidden = true;
+      prevEl.innerHTML = '';
+      errEl.textContent = tr(error);
+      errEl.hidden = false;
+      metaEl.textContent = tr('metaReady');
+      if (payloadBox) payloadBox.hidden = true;
+      if (techEl) techEl.hidden = true;
+      for (const b of exportBtns) b.disabled = true;
+      return;
+    }
 
     if (!payload) {
       state.matrix = null;
@@ -4474,7 +4949,8 @@ exports._tests = {
       prevEl.hidden = true;
       prevEl.innerHTML = '';
       metaEl.textContent = tr('metaReady');
-      sumEl.textContent = tr('directNote');
+      if (payloadBox) payloadBox.hidden = true;
+      if (techEl) techEl.hidden = true;
       for (const b of exportBtns) b.disabled = true;
       return;
     }
@@ -4497,15 +4973,24 @@ exports._tests = {
       prevEl.hidden = false;
       for (const b of exportBtns) b.disabled = false;
 
-      metaEl.textContent = `${tr('staticBadge')} · V${ver} (${inner}×${inner}) · ${bytes} B · ${eccShortCode(state.effectiveEcc)} · ${state.contrast.toFixed(1)}:1`;
-      const kindMap = {
-        url: tr('directUrl'),
-        wifi: tr('directWifi'),
-        vcard: tr('directVcard'),
-        contact: tr('directContact'),
-        text: tr('directText')
-      };
-      sumEl.textContent = kindMap[kind] || tr('directNote');
+      const { ratio, inverted } = analyzeContrast(state.fg, state.bg);
+      let scanKey = 'metaScanEasy';
+      if (inverted || ratio < 4.5) scanKey = 'metaScanWarn';
+      else if (ver > 10) scanKey = 'metaScanDense';
+      else if (ver > 4) scanKey = 'metaScanMedium';
+      metaEl.textContent = `${tr('staticBadge')} · ${tr(scanKey)}`;
+
+      if (techEl) {
+        techEl.textContent = `V${ver} (${inner}×${inner}) · ${bytes} B · ${eccShortCode(state.effectiveEcc)} · ${ratio.toFixed(1)}:1`;
+        techEl.hidden = false;
+      }
+
+      if (payloadBox && sumEl && fullEl) {
+        const display = formatDisplayPayload(payload, kind);
+        sumEl.textContent = display.replace(/\s*\n\s*/g, ' · ');
+        fullEl.textContent = display;
+        payloadBox.hidden = false;
+      }
     } catch {
       state.matrix = null;
       emptyEl.hidden = true;
@@ -4514,6 +4999,8 @@ exports._tests = {
       errEl.textContent = tr('tooLong');
       errEl.hidden = false;
       metaEl.textContent = tr('metaReady');
+      if (payloadBox) payloadBox.hidden = true;
+      if (techEl) techEl.hidden = true;
       for (const b of exportBtns) b.disabled = true;
     }
   }
@@ -4566,10 +5053,11 @@ exports._tests = {
     input.type = showing ? 'password' : 'text';
     el('btnTogglePass').setAttribute('aria-pressed', String(!showing));
     el('btnTogglePass').setAttribute('aria-label', tr(showing ? 'showPass' : 'hidePass'));
+    renderQR();
   };
 
   // Contact type switch
-  function syncContactKind() {
+  function syncContactKind(shouldRender = true) {
     const isEmail = el('contactKind').value === 'mailto';
     el('contactSubjectWrap').hidden = !isEmail;
     const lbl = el('contactValueLabel');
@@ -4578,11 +5066,11 @@ exports._tests = {
     const val = el('contactValue');
     val.type = isEmail ? 'email' : 'tel';
     val.placeholder = isEmail ? 'name@example.com' : '+886 912 345 678';
-    renderQR();
+    if (shouldRender) renderQR();
   }
-  el('contactKind').addEventListener('change', syncContactKind);
+  el('contactKind').addEventListener('change', () => syncContactKind(true));
 
-  // Paste & Clear buttons
+  // Paste & Clear (with R099 4.5s Undo across all 4 modes)
   el('btnPaste').onclick = async () => {
     try {
       const txt = await navigator.clipboard.readText();
@@ -4596,10 +5084,21 @@ exports._tests = {
     }
   };
   el('btnClear').onclick = () => {
-    if (!el('textInput').value) return;
-    el('textInput').value = '';
+    if (!hasActiveModeInput()) return;
+    const mode = state.mode;
+    const snap = captureModeSnapshot(mode);
+    clearModeInputs(mode);
     renderQR();
-    showToast(tr('cleared'));
+    showToast(tr('cleared'), {
+      actionLabel: tr('undo'),
+      duration: 4500,
+      onAction: () => {
+        setMode(mode);
+        restoreModeSnapshot(mode, snap);
+        renderQR();
+        showToast(tr('restored'));
+      }
+    });
   };
 
   // Advanced controls
@@ -4658,6 +5157,10 @@ exports._tests = {
       return;
     }
     const reader = new FileReader();
+    reader.onerror = () => {
+      e.target.value = '';
+      showToast(tr('logoLoadFailed'));
+    };
     reader.onload = () => {
       const dataUrl = String(reader.result || '');
       const img = new Image();
@@ -4671,6 +5174,10 @@ exports._tests = {
         el('logoFileName').textContent = tr('logoLoaded').replace('{name}', file.name);
         el('logoFileName').hidden = false;
         renderQR();
+      };
+      img.onerror = () => {
+        e.target.value = '';
+        showToast(tr('logoLoadFailed'));
       };
       img.setAttribute('src', dataUrl);
     };
@@ -4721,13 +5228,17 @@ exports._tests = {
   el('btnCopyPng').onclick = async () => {
     if (!state.matrix) return;
     try {
-      const blob = await renderPngBlob();
       if (navigator.clipboard && typeof ClipboardItem !== 'undefined') {
-        await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-        showToast(tr('copiedImage'));
-        return;
+        try {
+          await navigator.clipboard.write([new ClipboardItem({ 'image/png': renderPngBlob() })]);
+          showToast(tr('copiedImage'));
+          return;
+        } catch {
+          // Fall through to Web Share when clipboard image write is unsupported
+        }
       }
       if (navigator.share && navigator.canShare) {
+        const blob = await renderPngBlob();
         const file = new File([blob], `${exportBasename()}.png`, { type: 'image/png' });
         if (navigator.canShare({ files: [file] })) {
           await navigator.share({ files: [file], title: tr('appName') });
@@ -4808,6 +5319,12 @@ exports._tests = {
   });
 
   // Optional non-sensitive mode hash (#mode=wifi)
+  function applyHashMode() {
+    const hashMode = new URLSearchParams(location.hash.replace(/^#/, '')).get('mode');
+    if (['text', 'wifi', 'vcard', 'contact'].includes(hashMode)) setMode(hashMode);
+  }
+  window.addEventListener('hashchange', applyHashMode);
+
   const hashMode = new URLSearchParams(location.hash.replace(/^#/, '')).get('mode');
   loadPrefs();
   if (['text', 'wifi', 'vcard', 'contact'].includes(hashMode)) state.mode = hashMode;

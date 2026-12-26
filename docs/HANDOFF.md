@@ -45,10 +45,13 @@
 - GoatCounter 端點：`https://taione.goatcounter.com/count`（僅正式站線上首頁計數，不含參數與離線檔）。
 
 ## 已測項目與結果、實機待測項目
-- `node --test tools/verify.mjs`：20/20 PASS（含 18 語系完整度、離線單檔與白名單、Service Worker 快取隔離、GoatCounter 隱私隔離、QR 編碼與 4 格靜區單元測試）。
-- `node tools/stability-lint.mjs qr-maker`：PASS（0 error, 0 warn）。
-- `node tools/stability-smoke.mjs qr-maker`：PASS（5/5 gates：clean load、corrupt localStorage 自癒、3 視窗溢位檢查、離線操作、連點耐受）。
-- 無頭 Edge CDP E2E 實測：PASS（UTF-8 中文網址、Wi-Fi 含密碼顯示切換、vCard 3.0、聯絡電話／Email、中央文字自動鎖 H、低對比警告與重設、`localStorage` 零個資殘留、`de`/`ar` RTL 桌機與手機零溢位）。
+- **v002（2026-12-26 依 `docs/REVIEW.md` 完成 Top 3 與關鍵 Bug 修繕）**：
+  - 手機版（`< 860px`）重排為「輸入 → QR 預覽與匯出 → 樣式與印刷設定」，縮減 `#textInput` 預設高度（`rows="2"` / `68px`）與 `.qr-stage`（`210px`），桌機維持雙欄對照；補齊 `.swatch-btn`、`.link-btn` 與色彩選擇器 `44×44px` 熱區（R100）。
+  - 修復 `#btnCopyPng` Safari 剪貼簿手勢授權失效（直接將 `renderPngBlob()` Promise 傳入 `ClipboardItem`）；補齊 `logoFile` `onerror` 錯誤提示、`contact` 無效電話／Email 明確錯誤回饋與 `hashchange` 監聽；全 4 模式共用「清空」鍵並提供 4.5 秒可點擊 Undo（R099）；Toast 升級為 Top Layer `popover="manual"`（R098）。
+  - 消滅三處重複標語與工程師術語：`#qrMeta` 改白話掃描燈號、技術數據退居進階區 `#techSpec`、預覽下方改為可展開「實際編碼內容」驗明無轉址（Wi-Fi 密碼預設遮罩）；將 `shape-rendering="crispEdges"` 收斂至 SVG `<path>` 還原中央文字／圓角平滑邊緣；同步更新 18 語系與重建 `offline.html`。
+- `node --test tools/verify.mjs`：20/20 PASS（v002）。
+- `node C:\projects\webApp\webapp-kit\tools\stability-lint.mjs qr-maker`：PASS（0 error, 0 warn）。
+- `node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs qr-maker`：PASS（5/5 gates）。
 - 實機待測：iOS Safari / Android Chrome 實機掃碼、加入主畫面與螢幕鍵盤操作。
 
 ## 已知限制與下一步

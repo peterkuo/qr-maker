@@ -11,7 +11,10 @@
   const language = el('language');
   const dialog = document.querySelector('dialog');
   const toastEl = el('toast');
+  const toastTextEl = el('toastText');
+  const toastActionEl = el('toastAction');
   let toastTimer = null;
+  let toastActionHandler = null;
 
   // Global error escape hatch
   function showFatal() {
@@ -53,12 +56,50 @@
     return (messages[code] && messages[code][key]) || messages.en[key] || key;
   }
 
-  function showToast(msg) {
-    if (!toastEl || !msg) return;
-    toastEl.textContent = msg;
-    toastEl.hidden = false;
+  function hideToast() {
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { toastEl.hidden = true; }, 1800);
+    toastActionHandler = null;
+    if (!toastEl) return;
+    toastEl.classList.remove('is-open', 'has-action');
+    if (toastActionEl) toastActionEl.hidden = true;
+    try {
+      if (typeof toastEl.hidePopover === 'function' && toastEl.matches(':popover-open')) {
+        toastEl.hidePopover();
+      }
+    } catch {}
+  }
+
+  function showToast(msg, opts = null) {
+    if (!toastEl || !msg) return;
+    clearTimeout(toastTimer);
+    if (toastTextEl) toastTextEl.textContent = msg;
+    else toastEl.textContent = msg;
+    const hasAction = Boolean(opts && opts.actionLabel && typeof opts.onAction === 'function');
+    toastActionHandler = hasAction ? opts.onAction : null;
+    if (toastActionEl) {
+      toastActionEl.textContent = hasAction ? opts.actionLabel : '';
+      toastActionEl.hidden = !hasAction;
+    }
+    toastEl.classList.toggle('has-action', hasAction);
+    let usedPopover = false;
+    if (typeof toastEl.showPopover === 'function') {
+      try {
+        if (toastEl.matches(':popover-open')) toastEl.hidePopover();
+        toastEl.showPopover();
+        usedPopover = true;
+      } catch {}
+    }
+    if (!usedPopover) toastEl.classList.add('is-open');
+    const ms = (opts && opts.duration) || (hasAction ? 4500 : 1800);
+    toastTimer = setTimeout(hideToast, ms);
+  }
+
+  if (toastActionEl) {
+    toastActionEl.onclick = () => {
+      const fn = toastActionHandler;
+      hideToast();
+      if (fn) fn();
+    };
   }
 
   // Non-sensitive preferences only (NEVER persist Wi-Fi passwords, vCards, or text)
@@ -159,7 +200,11 @@
       if (!val) return { payload: '', kind: 'contact' };
       if (kind === 'tel') {
         const clean = val.replace(/[^\d+*#]/g, '');
-        return { payload: clean ? 'tel:' + clean : '', kind: 'contact' };
+        if (!clean) return { payload: '', kind: 'contact', error: 'invalidPhone' };
+        return { payload: 'tel:' + clean, kind: 'contact' };
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) {
+        return { payload: '', kind: 'contact', error: 'invalidEmail' };
       }
       const subj = el('contactSubject').value.trim();
       const q = subj ? '?subject=' + encodeURIComponent(subj) : '';
@@ -244,7 +289,7 @@
     return [
       `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${total} ${total}" width="${state.pngSize}" height="${state.pngSize}" role="img" aria-label="QR Code">`,
       `<rect width="${total}" height="${total}" fill="${bg}"/>`,
-      `<path d="${d}" fill="${fg}"/>`,
+      `<path d="${d}" fill="${fg}" shape-rendering="crispEdges"/>`,
       overlay,
       `</svg>`
     ].join('');
@@ -355,9 +400,99 @@
     }
   }
 
+  function hasActiveModeInput() {
+    if (state.mode === 'text') return Boolean(el('textInput').value);
+    if (state.mode === 'wifi') return Boolean(el('wifiSsid').value || el('wifiPass').value || el('wifiHidden').checked || el('wifiSec').value !== 'WPA');
+    if (state.mode === 'vcard') return Boolean(el('vcName').value || el('vcPhone').value || el('vcEmail').value || el('vcOrg').value || el('vcUrl').value);
+    if (state.mode === 'contact') return Boolean(el('contactValue').value || el('contactSubject').value);
+    return false;
+  }
+
+  function captureModeSnapshot(mode) {
+    if (mode === 'text') return { text: el('textInput').value };
+    if (mode === 'wifi') {
+      return {
+        ssid: el('wifiSsid').value,
+        pass: el('wifiPass').value,
+        sec: el('wifiSec').value,
+        hidden: el('wifiHidden').checked
+      };
+    }
+    if (mode === 'vcard') {
+      return {
+        name: el('vcName').value,
+        phone: el('vcPhone').value,
+        email: el('vcEmail').value,
+        org: el('vcOrg').value,
+        url: el('vcUrl').value
+      };
+    }
+    if (mode === 'contact') {
+      return {
+        kind: el('contactKind').value,
+        val: el('contactValue').value,
+        subj: el('contactSubject').value
+      };
+    }
+    return null;
+  }
+
+  function restoreModeSnapshot(mode, snap) {
+    if (!snap) return;
+    if (mode === 'text') el('textInput').value = snap.text || '';
+    else if (mode === 'wifi') {
+      el('wifiSsid').value = snap.ssid || '';
+      el('wifiPass').value = snap.pass || '';
+      el('wifiSec').value = snap.sec || 'WPA';
+      el('wifiHidden').checked = Boolean(snap.hidden);
+      const isNone = el('wifiSec').value === 'nopass';
+      el('wifiPass').disabled = isNone;
+      el('btnTogglePass').disabled = isNone;
+    } else if (mode === 'vcard') {
+      el('vcName').value = snap.name || '';
+      el('vcPhone').value = snap.phone || '';
+      el('vcEmail').value = snap.email || '';
+      el('vcOrg').value = snap.org || '';
+      el('vcUrl').value = snap.url || '';
+    } else if (mode === 'contact') {
+      el('contactKind').value = snap.kind || 'tel';
+      el('contactValue').value = snap.val || '';
+      el('contactSubject').value = snap.subj || '';
+      syncContactKind(false);
+    }
+  }
+
+  function clearModeInputs(mode) {
+    if (mode === 'text') el('textInput').value = '';
+    else if (mode === 'wifi') {
+      el('wifiSsid').value = '';
+      el('wifiPass').value = '';
+      el('wifiSec').value = 'WPA';
+      el('wifiHidden').checked = false;
+      el('wifiPass').disabled = false;
+      el('btnTogglePass').disabled = false;
+    } else if (mode === 'vcard') {
+      el('vcName').value = '';
+      el('vcPhone').value = '';
+      el('vcEmail').value = '';
+      el('vcOrg').value = '';
+      el('vcUrl').value = '';
+    } else if (mode === 'contact') {
+      el('contactValue').value = '';
+      el('contactSubject').value = '';
+    }
+  }
+
+  function formatDisplayPayload(payload, kind) {
+    if (kind === 'wifi' && el('wifiPass').type === 'password') {
+      return payload.replace(/(;P:)([^;]+)(;H:)/, '$1••••$3');
+    }
+    return payload;
+  }
+
   function renderQR() {
     updateControlsUI();
-    const { payload, kind } = buildPayload();
+    const { payload, kind, error } = buildPayload();
     state.payload = payload;
     state.payloadType = kind;
 
@@ -365,8 +500,30 @@
     const errEl = el('qrError');
     const prevEl = el('qrPreview');
     const metaEl = el('qrMeta');
+    const payloadBox = el('payloadBox');
     const sumEl = el('payloadSummary');
+    const fullEl = el('payloadFull');
+    const techEl = el('techSpec');
+    const clearBtn = el('btnClear');
     const exportBtns = [el('btnDownloadPng'), el('btnDownloadSvg'), el('btnCopyPng')];
+
+    if (clearBtn) clearBtn.disabled = !hasActiveModeInput();
+
+    if (error) {
+      state.matrix = null;
+      state.qrVersion = 0;
+      state.byteLen = 0;
+      emptyEl.hidden = true;
+      prevEl.hidden = true;
+      prevEl.innerHTML = '';
+      errEl.textContent = tr(error);
+      errEl.hidden = false;
+      metaEl.textContent = tr('metaReady');
+      if (payloadBox) payloadBox.hidden = true;
+      if (techEl) techEl.hidden = true;
+      for (const b of exportBtns) b.disabled = true;
+      return;
+    }
 
     if (!payload) {
       state.matrix = null;
@@ -377,7 +534,8 @@
       prevEl.hidden = true;
       prevEl.innerHTML = '';
       metaEl.textContent = tr('metaReady');
-      sumEl.textContent = tr('directNote');
+      if (payloadBox) payloadBox.hidden = true;
+      if (techEl) techEl.hidden = true;
       for (const b of exportBtns) b.disabled = true;
       return;
     }
@@ -400,15 +558,24 @@
       prevEl.hidden = false;
       for (const b of exportBtns) b.disabled = false;
 
-      metaEl.textContent = `${tr('staticBadge')} · V${ver} (${inner}×${inner}) · ${bytes} B · ${eccShortCode(state.effectiveEcc)} · ${state.contrast.toFixed(1)}:1`;
-      const kindMap = {
-        url: tr('directUrl'),
-        wifi: tr('directWifi'),
-        vcard: tr('directVcard'),
-        contact: tr('directContact'),
-        text: tr('directText')
-      };
-      sumEl.textContent = kindMap[kind] || tr('directNote');
+      const { ratio, inverted } = analyzeContrast(state.fg, state.bg);
+      let scanKey = 'metaScanEasy';
+      if (inverted || ratio < 4.5) scanKey = 'metaScanWarn';
+      else if (ver > 10) scanKey = 'metaScanDense';
+      else if (ver > 4) scanKey = 'metaScanMedium';
+      metaEl.textContent = `${tr('staticBadge')} · ${tr(scanKey)}`;
+
+      if (techEl) {
+        techEl.textContent = `V${ver} (${inner}×${inner}) · ${bytes} B · ${eccShortCode(state.effectiveEcc)} · ${ratio.toFixed(1)}:1`;
+        techEl.hidden = false;
+      }
+
+      if (payloadBox && sumEl && fullEl) {
+        const display = formatDisplayPayload(payload, kind);
+        sumEl.textContent = display.replace(/\s*\n\s*/g, ' · ');
+        fullEl.textContent = display;
+        payloadBox.hidden = false;
+      }
     } catch {
       state.matrix = null;
       emptyEl.hidden = true;
@@ -417,6 +584,8 @@
       errEl.textContent = tr('tooLong');
       errEl.hidden = false;
       metaEl.textContent = tr('metaReady');
+      if (payloadBox) payloadBox.hidden = true;
+      if (techEl) techEl.hidden = true;
       for (const b of exportBtns) b.disabled = true;
     }
   }
@@ -469,10 +638,11 @@
     input.type = showing ? 'password' : 'text';
     el('btnTogglePass').setAttribute('aria-pressed', String(!showing));
     el('btnTogglePass').setAttribute('aria-label', tr(showing ? 'showPass' : 'hidePass'));
+    renderQR();
   };
 
   // Contact type switch
-  function syncContactKind() {
+  function syncContactKind(shouldRender = true) {
     const isEmail = el('contactKind').value === 'mailto';
     el('contactSubjectWrap').hidden = !isEmail;
     const lbl = el('contactValueLabel');
@@ -481,11 +651,11 @@
     const val = el('contactValue');
     val.type = isEmail ? 'email' : 'tel';
     val.placeholder = isEmail ? 'name@example.com' : '+886 912 345 678';
-    renderQR();
+    if (shouldRender) renderQR();
   }
-  el('contactKind').addEventListener('change', syncContactKind);
+  el('contactKind').addEventListener('change', () => syncContactKind(true));
 
-  // Paste & Clear buttons
+  // Paste & Clear (with R099 4.5s Undo across all 4 modes)
   el('btnPaste').onclick = async () => {
     try {
       const txt = await navigator.clipboard.readText();
@@ -499,10 +669,21 @@
     }
   };
   el('btnClear').onclick = () => {
-    if (!el('textInput').value) return;
-    el('textInput').value = '';
+    if (!hasActiveModeInput()) return;
+    const mode = state.mode;
+    const snap = captureModeSnapshot(mode);
+    clearModeInputs(mode);
     renderQR();
-    showToast(tr('cleared'));
+    showToast(tr('cleared'), {
+      actionLabel: tr('undo'),
+      duration: 4500,
+      onAction: () => {
+        setMode(mode);
+        restoreModeSnapshot(mode, snap);
+        renderQR();
+        showToast(tr('restored'));
+      }
+    });
   };
 
   // Advanced controls
@@ -561,6 +742,10 @@
       return;
     }
     const reader = new FileReader();
+    reader.onerror = () => {
+      e.target.value = '';
+      showToast(tr('logoLoadFailed'));
+    };
     reader.onload = () => {
       const dataUrl = String(reader.result || '');
       const img = new Image();
@@ -574,6 +759,10 @@
         el('logoFileName').textContent = tr('logoLoaded').replace('{name}', file.name);
         el('logoFileName').hidden = false;
         renderQR();
+      };
+      img.onerror = () => {
+        e.target.value = '';
+        showToast(tr('logoLoadFailed'));
       };
       img.setAttribute('src', dataUrl);
     };
@@ -624,13 +813,17 @@
   el('btnCopyPng').onclick = async () => {
     if (!state.matrix) return;
     try {
-      const blob = await renderPngBlob();
       if (navigator.clipboard && typeof ClipboardItem !== 'undefined') {
-        await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-        showToast(tr('copiedImage'));
-        return;
+        try {
+          await navigator.clipboard.write([new ClipboardItem({ 'image/png': renderPngBlob() })]);
+          showToast(tr('copiedImage'));
+          return;
+        } catch {
+          // Fall through to Web Share when clipboard image write is unsupported
+        }
       }
       if (navigator.share && navigator.canShare) {
+        const blob = await renderPngBlob();
         const file = new File([blob], `${exportBasename()}.png`, { type: 'image/png' });
         if (navigator.canShare({ files: [file] })) {
           await navigator.share({ files: [file], title: tr('appName') });
@@ -711,6 +904,12 @@
   });
 
   // Optional non-sensitive mode hash (#mode=wifi)
+  function applyHashMode() {
+    const hashMode = new URLSearchParams(location.hash.replace(/^#/, '')).get('mode');
+    if (['text', 'wifi', 'vcard', 'contact'].includes(hashMode)) setMode(hashMode);
+  }
+  window.addEventListener('hashchange', applyHashMode);
+
   const hashMode = new URLSearchParams(location.hash.replace(/^#/, '')).get('mode');
   loadPrefs();
   if (['text', 'wifi', 'vcard', 'contact'].includes(hashMode)) state.mode = hashMode;

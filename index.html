@@ -75,13 +75,12 @@
         <div class="input-card">
           <div id="panel-text" role="tabpanel" aria-labelledby="tab-text" class="mode-panel">
             <label class="field-label" for="textInput" data-text="textLabel">Website URL or plain text</label>
-            <textarea id="textInput" rows="5" autocomplete="off" spellcheck="false" placeholder="https://example.com"></textarea>
+            <textarea id="textInput" rows="2" autocomplete="off" spellcheck="false" placeholder="https://example.com"></textarea>
             <div class="field-tools">
               <button id="btnPaste" type="button" class="chip-btn">
                 <svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><rect x="6" y="4.5" width="9.5" height="12" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8.5 4.5V3.5A1 1 0 019.5 2.5h2.5a1 1 0 011 1v1" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
                 <span data-text="paste">Paste</span>
               </button>
-              <button id="btnClear" type="button" class="chip-btn" data-text="clear">Clear</button>
             </div>
           </div>
 
@@ -160,80 +159,14 @@
             </div>
           </div>
 
-          <div class="privacy-note">
-            <svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><rect x="4.5" y="9" width="11" height="8" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 9V6.8a3 3 0 016 0V9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-            <span data-text="privacyNote">100% local static code · Never expires · Zero upload</span>
+          <div class="card-footer">
+            <div class="privacy-note">
+              <svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><rect x="4.5" y="9" width="11" height="8" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 9V6.8a3 3 0 016 0V9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+              <span data-text="privacyNote">100% local · Zero upload</span>
+            </div>
+            <button id="btnClear" type="button" class="chip-btn clear-btn" data-text="clear" disabled>Clear</button>
           </div>
         </div>
-
-        <details id="advancedOptions" class="advanced-card">
-          <summary class="advanced-summary">
-            <span class="advanced-title">
-              <svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 6h13M3.5 10h13M3.5 14h13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="7" cy="6" r="1.8" fill="var(--surface)" stroke="currentColor" stroke-width="1.5"/><circle cx="13" cy="10" r="1.8" fill="var(--surface)" stroke="currentColor" stroke-width="1.5"/><circle cx="9" cy="14" r="1.8" fill="var(--surface)" stroke="currentColor" stroke-width="1.5"/></svg>
-              <span data-text="advTitle">Style &amp; print options</span>
-            </span>
-            <small id="advSummary" class="mono-num" dir="ltr">M · 1024px · #111/#FFF</small>
-          </summary>
-
-          <div class="advanced-body">
-            <div class="opt-group">
-              <div class="opt-head">
-                <span class="field-label" data-text="eccLabel">Error correction</span>
-                <span id="eccNotice" class="opt-hint" hidden data-text="eccAutoHigh">Locked to H (30%) for center mark</span>
-              </div>
-              <div class="seg-group" role="group" aria-label="Error correction">
-                <button type="button" class="seg-btn" data-ecc="low">L · 7%</button>
-                <button type="button" class="seg-btn is-active" data-ecc="medium">M · 15%</button>
-                <button type="button" class="seg-btn" data-ecc="quartile">Q · 25%</button>
-                <button type="button" class="seg-btn" data-ecc="high">H · 30%</button>
-              </div>
-            </div>
-
-            <div class="opt-group">
-              <span class="field-label" data-text="sizeLabel">PNG export size</span>
-              <div class="seg-group" role="group" aria-label="PNG export size">
-                <button type="button" class="seg-btn" data-size="512">512 px</button>
-                <button type="button" class="seg-btn is-active" data-size="1024">1024 px</button>
-                <button type="button" class="seg-btn" data-size="2048">2048 px</button>
-              </div>
-            </div>
-
-            <div class="opt-group">
-              <div class="opt-head">
-                <span class="field-label" data-text="colorLabel">Colors (Quiet Zone locked at 4 modules)</span>
-                <button id="btnResetColors" type="button" class="link-btn" data-text="resetColors">Reset B&amp;W</button>
-              </div>
-              <div class="color-row">
-                <div class="swatches" role="group" aria-label="Color presets">
-                  <button type="button" class="swatch-btn is-active" data-fg="#111111" data-bg="#ffffff" aria-label="Ink black"></button>
-                  <button type="button" class="swatch-btn" data-fg="#234b5e" data-bg="#ffffff" aria-label="Deep indigo"></button>
-                  <button type="button" class="swatch-btn" data-fg="#2d5346" data-bg="#ffffff" aria-label="Forest green"></button>
-                  <button type="button" class="swatch-btn" data-fg="#7a2e2e" data-bg="#ffffff" aria-label="Brick red"></button>
-                </div>
-                <label class="color-pick">
-                  <span data-text="fgLabel">Foreground</span>
-                  <input id="fgColor" type="color" value="#111111">
-                </label>
-                <label class="color-pick">
-                  <span data-text="bgLabel">Background</span>
-                  <input id="bgColor" type="color" value="#ffffff">
-                </label>
-              </div>
-              <p id="contrastWarn" class="warn-box" role="status" hidden></p>
-            </div>
-
-            <div class="opt-group">
-              <span class="field-label" data-text="logoLabel">Center mark (optional · auto H)</span>
-              <div class="logo-row">
-                <input id="logoText" type="text" maxlength="6" autocomplete="off" placeholder="Wi-Fi">
-                <input id="logoFile" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden>
-                <button id="btnUploadLogo" type="button" class="chip-btn" data-text="uploadLogo">Upload logo</button>
-                <button id="btnClearLogo" type="button" class="chip-btn" hidden data-text="clearLogo">Remove</button>
-              </div>
-              <small id="logoFileName" class="opt-hint" hidden></small>
-            </div>
-          </div>
-        </details>
       </section>
 
       <section class="preview-panel" aria-label="QR preview and export">
@@ -255,8 +188,8 @@
             <div id="qrPreview" class="qr-svg-wrap" hidden></div>
           </div>
 
-          <div id="qrMeta" class="qr-meta mono-num" aria-live="polite">
-            <span data-text="metaReady">Static · Quiet Zone 4 · Offline</span>
+          <div id="qrMeta" class="qr-meta" aria-live="polite">
+            <span data-text="metaReady">Static · Permanent · Offline</span>
           </div>
 
           <div class="action-group">
@@ -276,13 +209,93 @@
             </div>
           </div>
 
-          <p id="payloadSummary" class="payload-summary" data-text="directNote">Scans directly to your original content — no short-link redirect.</p>
+          <details id="payloadBox" class="payload-box" hidden>
+            <summary class="payload-summary">
+              <span class="payload-tag" data-text="payloadLabel">Encoded</span>
+              <code id="payloadSummary" dir="ltr"></code>
+            </summary>
+            <pre id="payloadFull" class="payload-full" dir="ltr"></pre>
+          </details>
         </div>
       </section>
+
+      <details id="advancedOptions" class="advanced-card">
+        <summary class="advanced-summary">
+          <span class="advanced-title">
+            <svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 6h13M3.5 10h13M3.5 14h13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="7" cy="6" r="1.8" fill="var(--surface)" stroke="currentColor" stroke-width="1.5"/><circle cx="13" cy="10" r="1.8" fill="var(--surface)" stroke="currentColor" stroke-width="1.5"/><circle cx="9" cy="14" r="1.8" fill="var(--surface)" stroke="currentColor" stroke-width="1.5"/></svg>
+            <span data-text="advTitle">Style &amp; print options</span>
+          </span>
+          <small id="advSummary" class="mono-num" dir="ltr">M · 1024px · #111/#FFF</small>
+        </summary>
+
+        <div class="advanced-body">
+          <div class="opt-group">
+            <div class="opt-head">
+              <span class="field-label" data-text="eccLabel">Error correction</span>
+              <span id="eccNotice" class="opt-hint" hidden data-text="eccAutoHigh">Locked to H (30%) for center mark</span>
+            </div>
+            <div class="seg-group" role="group" aria-label="Error correction">
+              <button type="button" class="seg-btn" data-ecc="low">L · 7%</button>
+              <button type="button" class="seg-btn is-active" data-ecc="medium">M · 15%</button>
+              <button type="button" class="seg-btn" data-ecc="quartile">Q · 25%</button>
+              <button type="button" class="seg-btn" data-ecc="high">H · 30%</button>
+            </div>
+          </div>
+
+          <div class="opt-group">
+            <span class="field-label" data-text="sizeLabel">PNG export size</span>
+            <div class="seg-group" role="group" aria-label="PNG export size">
+              <button type="button" class="seg-btn" data-size="512">512 px</button>
+              <button type="button" class="seg-btn is-active" data-size="1024">1024 px</button>
+              <button type="button" class="seg-btn" data-size="2048">2048 px</button>
+            </div>
+          </div>
+
+          <div class="opt-group">
+            <div class="opt-head">
+              <span class="field-label" data-text="colorLabel">Colors (Quiet Zone locked at 4 modules)</span>
+              <button id="btnResetColors" type="button" class="link-btn" data-text="resetColors">Reset B&amp;W</button>
+            </div>
+            <div class="color-row">
+              <div class="swatches" role="group" aria-label="Color presets">
+                <button type="button" class="swatch-btn is-active" data-fg="#111111" data-bg="#ffffff" aria-label="Ink black"></button>
+                <button type="button" class="swatch-btn" data-fg="#234b5e" data-bg="#ffffff" aria-label="Deep indigo"></button>
+                <button type="button" class="swatch-btn" data-fg="#2d5346" data-bg="#ffffff" aria-label="Forest green"></button>
+                <button type="button" class="swatch-btn" data-fg="#7a2e2e" data-bg="#ffffff" aria-label="Brick red"></button>
+              </div>
+              <label class="color-pick">
+                <span data-text="fgLabel">Foreground</span>
+                <input id="fgColor" type="color" value="#111111">
+              </label>
+              <label class="color-pick">
+                <span data-text="bgLabel">Background</span>
+                <input id="bgColor" type="color" value="#ffffff">
+              </label>
+            </div>
+            <p id="contrastWarn" class="warn-box" role="status" hidden></p>
+          </div>
+
+          <div class="opt-group">
+            <span class="field-label" data-text="logoLabel">Center mark (optional · auto H)</span>
+            <div class="logo-row">
+              <input id="logoText" type="text" maxlength="6" autocomplete="off" placeholder="Wi-Fi">
+              <input id="logoFile" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden>
+              <button id="btnUploadLogo" type="button" class="chip-btn" data-text="uploadLogo">Upload logo</button>
+              <button id="btnClearLogo" type="button" class="chip-btn" hidden data-text="clearLogo">Remove</button>
+            </div>
+            <small id="logoFileName" class="opt-hint" hidden></small>
+          </div>
+
+          <p id="techSpec" class="tech-spec mono-num" dir="ltr" hidden></p>
+        </div>
+      </details>
     </main>
   </div>
 
-  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <div id="toast" class="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="toastAction" type="button" class="toast-action" hidden></button>
+  </div>
 
   <dialog aria-labelledby="guide">
     <form method="dialog" class="dialog-head">
