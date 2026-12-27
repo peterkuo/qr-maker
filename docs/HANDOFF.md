@@ -57,3 +57,5 @@
 ## 已知限制與下一步
 - 實機 iOS Safari / Android Chrome 掃碼與 Clipboard API 寫入 PNG 行為可再做實機覆核。
 - 下一步可依規劃另開獨立專案 `qr-read` 開發安全 QR 解碼器。
+
+- 2026-12-27 (v003): 依 R105/R154 補齊 `[hidden] { display: none !important; }` / `#toast:not(:popover-open):not(.show)` 防護，`stability-lint` 0 錯誤與 `stability-smoke` 8/8 通過。
